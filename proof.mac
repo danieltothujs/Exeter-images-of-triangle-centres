@@ -1,0 +1,1954 @@
+/* Exeter images of triangle centres
+   Bn: barycentric coordinates of X(n). Wn: squared source coordinates,
+   up to a common nonzero factor. The original domains apply.
+   Run from the supplement directory: maxima --batch=proof.mac
+   Numerical candidate generation: python search.py.
+   This file verifies the listed identities via three projective minors. */
+
+kill(all)$
+display2d:false$
+s:(a+b+c)/2$
+H:4*s*(s-a)*(s-b)*(s-c)$
+N:9*(a*b*c)^2-4*H*(a^2+b^2+c^2)$
+
+cyclic_coords(f) :=
+    [f, psubst([a=b,b=c,c=a],f), psubst([a=c,b=a,c=b],f)]$
+
+square_coords(U) := [U[1]^2, U[2]^2, U[3]^2]$
+
+exeter_coords(W) := block([p,q,r],
+    p:a^4*W[2]*W[3],
+    q:b^4*W[3]*W[1],
+    r:c^4*W[1]*W[2],
+    [a^2*(-p+q+r), b^2*(p-q+r), c^2*(p+q-r)])$
+
+minor_numerators(W,V) := block([Y:exeter_coords(W)],
+    [num(ratsimp(Y[1]*V[2]-Y[2]*V[1])),
+     num(ratsimp(Y[1]*V[3]-Y[3]*V[1])),
+     num(ratsimp(Y[2]*V[3]-Y[3]*V[2]))])$
+
+check_pairs(pairs,root,equation) := for row in pairs do block([R],
+    R:minor_numerators(row[3],row[4]),
+    if root # false then
+        R:map(lambda([P],ratsimp(second(divide(P,equation,root)))),R),
+    print(row[1],row[2],R),
+    if R # [0,0,0] then error("Nonzero remainder",row[1],row[2],R))$
+
+/* Rational coordinates */
+
+/* X(1). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X1 */
+f:a$
+B1:cyclic_coords(f)$
+W1:square_coords(B1)$
+
+/* X(3). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X3 */
+f:-a^2 * (a^2 - b^2 - c^2)$
+B3:cyclic_coords(f)$
+
+/* X(2). Original formula restrictions: sin(A) <> 0 ; sin(B) <> 0 ; sin(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X2 */
+f:1$
+B2:cyclic_coords(f)$
+W2:square_coords(B2)$
+
+/* X(22). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X22 */
+f:-a^2 * (a^4 - b^4 - c^4)$
+B22:cyclic_coords(f)$
+W3:square_coords(B3)$
+
+/* X(64). Original formula restrictions: (cos(A) - cos(B) * cos(C)) <> 0 ; (cos(B) - cos(C) *
+   cos(A)) <> 0 ; (cos(C) - cos(A) * cos(B)) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X64 */
+f:-a^2 * (a^4 - 2 * a^2 * b^2 + 2 * a^2 * c^2 + b^4 + 2 * b^2 *
+    c^2 - 3 * c^4) * (a^4 + 2 * a^2 * b^2 - 2 * a^2 * c^2 - 3 * b^4 + 2 * b^2 * c^2 + c^4)$
+B64:cyclic_coords(f)$
+
+/* X(1498). Original formula restrictions: x+y+z <> 0 ; u+v+w <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1498 */
+x:B64[1]$ y:B64[2]$ z:B64[3]$
+u:B3[1]$ v:B3[2]$ w:B3[3]$
+B1498:[2 * u * (x + y + z) - x * (u + v + w), 2 * v * (x + y + z) - y * (u + v + w), 2
+    * w * (x + y + z) - z * (u + v + w)]$
+
+/* X(4). Original formula restrictions: cos(A) <> 0 ; cos(B) <> 0 ; cos(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X4 */
+f:-(a^2 - b^2 + c^2) * (a^2 + b^2 - c^2)$
+B4:cyclic_coords(f)$
+W4:square_coords(B4)$
+
+/* X(24). Original formula restrictions: cos(A) <> 0 ; cos(B) <> 0 ; cos(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X24 */
+f:-a^2 * (a^2 - b^2 + c^2) * (a^2 + b^2 - c^2) * (a^4 - 2 * a^2 *
+    b^2 - 2 * a^2 * c^2 + b^4 + c^4)$
+B24:cyclic_coords(f)$
+
+/* X(5). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X5 */
+x:B3[1]$ y:B3[2]$ z:B3[3]$
+B5:[y + z, z + x, x + y]$
+W5:square_coords(B5)$
+
+/* X(7). Original formula restrictions: cos(A / 2) <> 0 ; cos(B / 2) <> 0 ; cos(C / 2) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X7 */
+f:1 / (s - a)$
+B7:cyclic_coords(f)$
+W7:square_coords(B7)$
+
+/* X(8). Original formula restrictions: sin(A / 2) <> 0 ; sin(B / 2) <> 0 ; sin(C / 2) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X8 */
+f:s - a$
+B8:cyclic_coords(f)$
+W8:square_coords(B8)$
+
+/* X(9). Original formula restrictions: sin(A / 2) <> 0 ; sin(B / 2) <> 0 ; sin(C / 2) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X9 */
+f:-a * (a - b - c)$
+B9:cyclic_coords(f)$
+W9:square_coords(B9)$
+
+/* X(19). Original formula restrictions: cos(A) <> 0 ; cos(B) <> 0 ; cos(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X19 */
+f:-a * (a^2 - b^2 + c^2) * (a^2 + b^2 - c^2)$
+B19:cyclic_coords(f)$
+W19:square_coords(B19)$
+
+/* X(1609), the TCC perspector of X(19), is used in X(254).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1609 */
+B1609:[a^2 * (-a^4 / W19[1] + b^4 / W19[2] + c^4 / W19[3]), b^2 * (a^4 / W19[1] - b^4
+    / W19[2] + c^4 / W19[3]), c^2 * (a^4 / W19[1] + b^4 / W19[2] - c^4 / W19[3])]$
+
+/* X(65). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X65 */
+f:a * (b + c) * (a - b + c) * (a + b - c)$
+B65:cyclic_coords(f)$
+
+/* X(21). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X21 */
+x:B65[1]$ y:B65[2]$ z:B65[3]$
+B21:[a^2 / x, b^2 / y, c^2 / z]$
+W21:square_coords(B21)$
+
+W22:square_coords(B22)$
+
+/* X(25). Original formula restrictions: cos(A) <> 0 ; cos(B) <> 0 ; cos(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X25 */
+f:a^2 * (a^2 - b^2 + c^2) * (a^2 + b^2 - c^2) / 2$
+B25:cyclic_coords(f)$
+W25:square_coords(B25)$
+
+/* X(28). Original formula restrictions: (b + c) <> 0 ; cos(A) <> 0 ; (c + a) <> 0 ; cos(B) <>
+   0 ; (a + b) <> 0 ; cos(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X28 */
+f:-a * (a + b) * (a + c) * (a^2 - b^2 + c^2) * (a^2 + b^2 -
+    c^2)$
+B28:cyclic_coords(f)$
+W28:square_coords(B28)$
+
+/* X(31). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X31 */
+f:a^3$
+B31:cyclic_coords(f)$
+W31:square_coords(B31)$
+
+/* X(32). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X32 */
+f:-a^4 / 4$
+B32:cyclic_coords(f)$
+W32:square_coords(B32)$
+
+/* X(33786). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33786 */
+f:a^2 * (a^4 * b^4 + a^4 * c^4 - b^4 * c^4)$
+B33786:cyclic_coords(f)$
+
+/* X(35). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X35 */
+f:-a^2 * (a^2 - b^2 - b * c - c^2)$
+B35:cyclic_coords(f)$
+W35:square_coords(B35)$
+
+/* X(33669). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33669 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^8 - 4 * a^6 * sum_bc^2 - 14 * a^5 * prod_bc *
+    sum_bc - 3 * a^4 * prod_bc^2 - 22 * a^4 * prod_bc * sum_bc^2 + 6 * a^4 * sum_bc^4 - 22 * a^3 *
+    prod_bc^2 * sum_bc + 10 * a^3 * prod_bc * sum_bc^3 - 2 * a^2 * prod_bc^3 - 35 * a^2 * prod_bc^2
+    * sum_bc^2 + 26 * a^2 * prod_bc * sum_bc^4 - 4 * a^2 * sum_bc^6 - 8 * a * prod_bc^3 * sum_bc -
+    14 * a * prod_bc^2 * sum_bc^3 + 4 * a * prod_bc * sum_bc^5 - 8 * prod_bc^3 * sum_bc^2 + 2 *
+    prod_bc^2 * sum_bc^4 - 4 * prod_bc * sum_bc^6 + sum_bc^8)$
+B33669:cyclic_coords(f)$
+
+/* X(75). Original formula restrictions: sin(A) <> 0 ; sin(B) <> 0 ; sin(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X75 */
+f:b * c$
+B75:cyclic_coords(f)$
+
+/* X(37). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X37 */
+x:B75[1]$ y:B75[2]$ z:B75[3]$
+B37:[y + z, z + x, x + y]$
+W37:square_coords(B37)$
+
+/* X(35212). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35212 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^6 + 2 * a^5 * sum_bc + 2 * a^4 * prod_bc + a^4 *
+    sum_bc^2 + 2 * a^3 * prod_bc * sum_bc + a^2 * prod_bc^2 + 2 * a^2 * prod_bc * sum_bc^2 - a^2 *
+    sum_bc^4 + 6 * a * prod_bc * sum_bc^3 - 2 * a * sum_bc^5 - 2 * prod_bc^2 * sum_bc^2 + 4 *
+    prod_bc * sum_bc^4 - sum_bc^6)$
+B35212:cyclic_coords(f)$
+
+/* X(38). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X38 */
+f:a * (b^2 + c^2)$
+B38:cyclic_coords(f)$
+W38:square_coords(B38)$
+
+/* X(35213). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35213 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (a^10 + 2 * a^8 * sum_bc + 2 * a^6 * prod_bc + a^6 *
+    sum_bc^2 + 2 * a^4 * prod_bc * sum_bc - a^4 * sum_bc^3 + a^2 * prod_bc^2 + 4 * a^2 * prod_bc *
+    sum_bc^2 - 2 * a^2 * sum_bc^4 + 3 * prod_bc * sum_bc^3 - sum_bc^5)$
+B35213:cyclic_coords(f)$
+
+/* X(76). Original formula restrictions: sin(A) <> 0 ; sin(B) <> 0 ; sin(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X76 */
+f:b^2 * c^2$
+B76:cyclic_coords(f)$
+
+/* X(39). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X39 */
+x:B76[1]$ y:B76[2]$ z:B76[3]$
+B39:[y + z, z + x, x + y]$
+W39:square_coords(B39)$
+
+/* X(35214). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35214 */
+f:a^2 * (a^8 + 2 * a^6 * b^2 + 2 * a^6 * c^2 - a^4 * b^4 - a^4
+    * c^4 - 2 * a^2 * b^6 - 4 * a^2 * b^4 * c^2 - 4 * a^2 * b^2 * c^4 - 2 * a^2 * c^6 - b^8 - 2 *
+    b^6 * c^2 - b^4 * c^4 - 2 * b^2 * c^6 - c^8)$
+B35214:cyclic_coords(f)$
+
+/* X(41). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X41 */
+f:-a^3 * (a - b - c)$
+B41:cyclic_coords(f)$
+W41:square_coords(B41)$
+
+/* X(35215). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35215 */
+f:a^2 * (a^6 * b^2 + a^6 * c^2 - 4 * a^5 * b^3 - 4 * a^5 * c^3
+    + 6 * a^4 * b^4 - 5 * a^4 * b^2 * c^2 + 6 * a^4 * c^4 - 4 * a^3 * b^5 + 4 * a^3 * b^3 * c^2 + 4
+    * a^3 * b^2 * c^3 - 4 * a^3 * c^5 + a^2 * b^6 + a^2 * b^4 * c^2 - 4 * a^2 * b^3 * c^3 + a^2 *
+    b^2 * c^4 + a^2 * c^6 - b^6 * c^2 + 4 * b^5 * c^3 - 6 * b^4 * c^4 + 4 * b^3 * c^5 - b^2 *
+    c^6)$
+B35215:cyclic_coords(f)$
+
+/* X(10). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X10 */
+x:B1[1]$ y:B1[2]$ z:B1[3]$
+B10:[y + z, z + x, x + y]$
+
+/* X(86). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X86 */
+x:B10[1]$ y:B10[2]$ z:B10[3]$
+B86:[1 / x, 1 / y, 1 / z]$
+
+/* X(42). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X42 */
+x:B86[1]$ y:B86[2]$ z:B86[3]$
+B42:[a^2 / x, b^2 / y, c^2 / z]$
+W42:square_coords(B42)$
+
+/* X(35216). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35216 */
+f:a^2 * (a^4 + 2 * a^3 * b + 2 * a^3 * c - a^2 * b^2 - a^2 *
+    c^2 - 2 * a * b^3 - 4 * a * b^2 * c - 4 * a * b * c^2 - 2 * a * c^3 - b^4 - 2 * b^3 * c - b^2 *
+    c^2 - 2 * b * c^3 - c^4)$
+B35216:cyclic_coords(f)$
+
+/* X(48). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X48 */
+f:-a^3 * (a^2 - b^2 - c^2)$
+B48:cyclic_coords(f)$
+W48:square_coords(B48)$
+
+/* X(35225). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35225 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (a^10 - 2 * a^8 * sum_bc + a^6 * sum_bc^2 + 3 * a^4 *
+    prod_bc * sum_bc - a^4 * sum_bc^3 + 8 * a^2 * prod_bc^2 - 10 * a^2 * prod_bc * sum_bc^2 + 2 *
+    a^2 * sum_bc^4 - 12 * prod_bc^2 * sum_bc + 7 * prod_bc * sum_bc^3 - sum_bc^5)$
+B35225:cyclic_coords(f)$
+
+/* X(41373). Original formula restrictions: (b * x + a * y) <> 0 ; (c * y + b * z) <> 0 ; (a *
+   z + c * x) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41373 */
+x:B35225[1]$ y:B35225[2]$ z:B35225[3]$
+d:[c^2 * y + b^2 * z, a^2 * z + c^2 * x, b^2 * x + a^2 * y]$
+u:a^2 / d[1]$ v:b^2 / d[2]$ w:c^2 / d[3]$
+B41373:[a^2 * (-u + v + w), b^2 * (u - v + w), c^2 * (u + v - w)]$
+
+/* X(54). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X54 */
+x:B5[1]$ y:B5[2]$ z:B5[3]$
+B54:[a^2 / x, b^2 / y, c^2 / z]$
+W54:square_coords(B54)$
+
+/* X(55). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X55 */
+f:-a^2 * (a - b - c)$
+B55:cyclic_coords(f)$
+W55:square_coords(B55)$
+
+/* X(56). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X56 */
+f:a * a * (s - b) * (s - c)$
+B56:cyclic_coords(f)$
+W56:square_coords(B56)$
+
+/* X(57). Original formula restrictions: cos(A / 2) <> 0 ; cos(B / 2) <> 0 ; cos(C / 2) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X57 */
+f:-a * (a - b + c) * (a + b - c)$
+B57:cyclic_coords(f)$
+W57:square_coords(B57)$
+
+/* X(58). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X58 */
+x:B10[1]$ y:B10[2]$ z:B10[3]$
+B58:[a^2 / x, b^2 / y, c^2 / z]$
+W58:square_coords(B58)$
+
+/* X(595). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X595 */
+f:a^2 * (a^2 + a * b + a * c - b * c)$
+B595:cyclic_coords(f)$
+
+/* X(59). Original formula restrictions: (1 - cos(B - C)) <> 0 ; (1 - cos(C - A)) <> 0 ; (1 -
+   cos(A - B)) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X59 */
+f:-a^2 * (a - b)^2 * (a - c)^2 * (a - b + c) * (a + b - c)$
+B59:cyclic_coords(f)$
+W59:square_coords(B59)$
+
+/* X(63). Original formula restrictions: sin(A) <> 0 ; sin(B) <> 0 ; sin(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X63 */
+f:-a * (a^2 - b^2 - c^2)$
+B63:cyclic_coords(f)$
+W63:square_coords(B63)$
+
+W64:square_coords(B64)$
+
+/* X(66). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X66 */
+x:B22[1]$ y:B22[2]$ z:B22[3]$
+B66:[a^2 / x, b^2 / y, c^2 / z]$
+W66:square_coords(B66)$
+
+/* X(35217). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35217 */
+f:a^2 * (a^12 - 3 * a^8 * b^4 - 3 * a^8 * c^4 + 3 * a^4 * b^8
+    - 2 * a^4 * b^4 * c^4 + 3 * a^4 * c^8 - b^12 + b^8 * c^4 + b^4 * c^8 - c^12)$
+B35217:cyclic_coords(f)$
+
+/* X(67). Original formula restrictions: (b ^ 4 + c ^ 4 - a ^ 4 - b ^ 2 * c ^ 2) <> 0 ; (c ^ 4
+   + a ^ 4 - b ^ 4 - c ^ 2 * a ^ 2) <> 0 ; (a ^ 4 + b ^ 4 - c ^ 4 - a ^ 2 * b ^ 2) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X67 */
+f:-(a^4 - a^2 * b^2 + b^4 - c^4) * (a^4 - a^2 * c^2 - b^4 +
+    c^4)$
+B67:cyclic_coords(f)$
+W67:square_coords(B67)$
+
+/* X(35218). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35218 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (a^12 + 8 * a^8 * prod_bc - 3 * a^8 * sum_bc^2 + 2 *
+    a^6 * prod_bc * sum_bc + 7 * a^4 * prod_bc^2 - 14 * a^4 * prod_bc * sum_bc^2 + 3 * a^4 *
+    sum_bc^4 + 8 * a^2 * prod_bc^2 * sum_bc - 2 * a^2 * prod_bc * sum_bc^3 - 8 * prod_bc^2 *
+    sum_bc^2 + 6 * prod_bc * sum_bc^4 - sum_bc^6)$
+B35218:cyclic_coords(f)$
+
+/* X(69). Original formula restrictions: sin(A) <> 0 ; sin(B) <> 0 ; sin(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X69 */
+f:-a^2 + b^2 + c^2$
+B69:cyclic_coords(f)$
+W69:square_coords(B69)$
+
+/* X(35219). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35219 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (a^12 + 10 * a^8 * prod_bc - 3 * a^8 * sum_bc^2 + 4 *
+    a^6 * prod_bc * sum_bc + 8 * a^4 * prod_bc^2 - 16 * a^4 * prod_bc * sum_bc^2 + 3 * a^4 *
+    sum_bc^4 + 16 * a^2 * prod_bc^2 * sum_bc - 4 * a^2 * prod_bc * sum_bc^3 - 8 * prod_bc^2 *
+    sum_bc^2 + 6 * prod_bc * sum_bc^4 - sum_bc^6)$
+B35219:cyclic_coords(f)$
+W75:square_coords(B75)$
+
+/* X(33801). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33801 */
+f:a^2 * (a^6 - b^6 - c^6)$
+B33801:cyclic_coords(f)$
+W76:square_coords(B76)$
+
+/* X(33802). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33802 */
+f:a^2 * (a^8 - b^8 - c^8)$
+B33802:cyclic_coords(f)$
+
+/* X(79). Original formula restrictions: (1 + 2 * cos(A)) <> 0 ; (1 + 2 * cos(B)) <> 0 ; (1 +
+   2 * cos(C)) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X79 */
+f:-(a^2 + a * b + b^2 - c^2) * (a^2 + a * c - b^2 + c^2)$
+B79:cyclic_coords(f)$
+W79:square_coords(B79)$
+
+/* X(35220). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35220 */
+f:a^2 * (a^8 - 2 * a^6 * b^2 - 2 * a^6 * b * c - 2 * a^6 * c^2
+    + 2 * a^4 * b^3 * c + 3 * a^4 * b^2 * c^2 + 2 * a^4 * b * c^3 - 2 * a^3 * b^4 * c - 2 * a^3 * b
+    * c^4 + 2 * a^2 * b^6 - 3 * a^2 * b^4 * c^2 - 3 * a^2 * b^2 * c^4 + 2 * a^2 * c^6 + 2 * a * b^6
+    * c - 2 * a * b^4 * c^3 - 2 * a * b^3 * c^4 + 2 * a * b * c^6 - b^8 + 2 * b^6 * c^2 - 2 * b^4 *
+    c^4 + 2 * b^2 * c^6 - c^8)$
+B35220:cyclic_coords(f)$
+
+/* X(80). Original formula restrictions: (1 - 2 * cos(A)) <> 0 ; (1 - 2 * cos(B)) <> 0 ; (1 -
+   2 * cos(C)) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X80 */
+f:(a^2 - a * b + b^2 - c^2) * (a^2 - a * c - b^2 + c^2)$
+B80:cyclic_coords(f)$
+W80:square_coords(B80)$
+
+/* X(35221). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35221 */
+f:a^2 * (a^8 - 2 * a^6 * b^2 + 2 * a^6 * b * c - 2 * a^6 * c^2
+    - 2 * a^4 * b^3 * c + 3 * a^4 * b^2 * c^2 - 2 * a^4 * b * c^3 + 2 * a^3 * b^4 * c + 2 * a^3 * b
+    * c^4 + 2 * a^2 * b^6 - 3 * a^2 * b^4 * c^2 - 3 * a^2 * b^2 * c^4 + 2 * a^2 * c^6 - 2 * a * b^6
+    * c + 2 * a * b^4 * c^3 + 2 * a * b^3 * c^4 - 2 * a * b * c^6 - b^8 + 2 * b^6 * c^2 - 2 * b^4 *
+    c^4 + 2 * b^2 * c^6 - c^8)$
+B35221:cyclic_coords(f)$
+
+/* X(81). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X81 */
+x:B37[1]$ y:B37[2]$ z:B37[3]$
+B81:[a^2 / x, b^2 / y, c^2 / z]$
+W81:square_coords(B81)$
+
+/* X(82). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X82 */
+x:B38[1]$ y:B38[2]$ z:B38[3]$
+B82:[a^2 / x, b^2 / y, c^2 / z]$
+W82:square_coords(B82)$
+
+/* X(35222). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35222 */
+f:a^2 * (a^4 * b^2 + a^4 * c^2 - a^2 * b^4 + 2 * a^2 * b^2 *
+    c^2 - a^2 * c^4 + b^4 * c^2 + b^2 * c^4)$
+B35222:cyclic_coords(f)$
+
+/* X(83). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X83 */
+x:B39[1]$ y:B39[2]$ z:B39[3]$
+B83:[a^2 / x, b^2 / y, c^2 / z]$
+W83:square_coords(B83)$
+
+/* X(249). Original formula restrictions: sin(B - C) <> 0 ; sin(C - A) <> 0 ; sin(A - B) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X249 */
+f:a^2 * (a - b)^2 * (a + b)^2 * (a - c)^2 * (a + c)^2$
+B249:cyclic_coords(f)$
+
+/* X(523). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X523 */
+f:(b - c) * (b + c)$
+B523:cyclic_coords(f)$
+
+/* X(99). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X99 */
+x:B523[1]$ y:B523[2]$ z:B523[3]$
+B99:[1 / x, 1 / y, 1 / z]$
+
+/* X(1078). Original formula restrictions: (z) <> 0 ; (x) <> 0 ; (y) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1078 */
+x:B249[1]$ y:B249[2]$ z:B249[3]$
+u:B99[1]$ v:B99[2]$ w:B99[3]$
+h:u / x + v / y + w / z$
+B1078:[u * (h - 2 * u / x), v * (h - 2 * v / y), w * (h - 2 * w / z)]$
+
+/* X(84). Original formula restrictions: (cos(B) + cos(C) - cos(A) - 1) <> 0 ; (cos(C) +
+   cos(A) - cos(B) - 1) <> 0 ; (cos(A) + cos(B) - cos(C) - 1) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X84 */
+f:a * (a^3 - a^2 * b + a^2 * c - a * b^2 + 2 * a * b * c - a *
+    c^2 + b^3 + b^2 * c - b * c^2 - c^3) * (a^3 + a^2 * b - a^2 * c - a * b^2 + 2 * a * b * c - a *
+    c^2 - b^3 - b^2 * c + b * c^2 + c^3)$
+B84:cyclic_coords(f)$
+W84:square_coords(B84)$
+
+W86:square_coords(B86)$
+
+/* X(23374). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart12.html#X23374 */
+f:a^2 * (a^4 * b^2 + 2 * a^4 * b * c + a^4 * c^2 - a^2 * b^4 -
+    a^2 * c^4 - 2 * a * b^4 * c - 2 * a * b * c^4 - b^4 * c^2 - b^2 * c^4)$
+B23374:cyclic_coords(f)$
+
+/* X(6). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X6 */
+f:a^2$
+B6:cyclic_coords(f)$
+
+/* X(43). Original formula restrictions: (z) <> 0 ; (x) <> 0 ; (y) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X43 */
+x:B6[1]$ y:B6[2]$ z:B6[3]$
+u:B1[1]$ v:B1[2]$ w:B1[3]$
+h:u / x + v / y + w / z$
+B43:[u * (h - 2 * u / x), v * (h - 2 * v / y), w * (h - 2 * w / z)]$
+
+/* X(87). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X87 */
+x:B43[1]$ y:B43[2]$ z:B43[3]$
+B87:[a^2 / x, b^2 / y, c^2 / z]$
+W87:square_coords(B87)$
+
+/* X(35223). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35223 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^4 * sum_bc^2 - 2 * a^3 * prod_bc * sum_bc - 7 * a^2
+    * prod_bc^2 + 6 * a^2 * prod_bc * sum_bc^2 - a^2 * sum_bc^4 + 8 * a * prod_bc^2 * sum_bc - 2 * a
+    * prod_bc * sum_bc^3 + 2 * prod_bc^3 - prod_bc^2 * sum_bc^2)$
+B35223:cyclic_coords(f)$
+
+/* X(88). Original formula restrictions: (b + c - 2 * a) <> 0 ; (c + a - 2 * b) <> 0 ; (a + b
+   - 2 * c) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X88 */
+f:-a * (a - 2 * b + c) * (a + b - 2 * c)$
+B88:cyclic_coords(f)$
+W88:square_coords(B88)$
+
+/* X(45). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X45 */
+f:-a * (a - 2 * b - 2 * c)$
+B45:cyclic_coords(f)$
+
+/* X(89). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X89 */
+x:B45[1]$ y:B45[2]$ z:B45[3]$
+B89:[a^2 / x, b^2 / y, c^2 / z]$
+W89:square_coords(B89)$
+
+/* X(35224). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35224 */
+f:a^2 * (a^4 - 4 * a^3 * b - 4 * a^3 * c + 8 * a^2 * b * c + 4
+    * a * b^3 - 8 * a * b^2 * c - 8 * a * b * c^2 + 4 * a * c^3 - b^4 + 4 * b^3 * c - 8 * b^2 * c^2
+    + 4 * b * c^3 - c^4)$
+B35224:cyclic_coords(f)$
+
+/* X(92). Original formula restrictions: sin(2 * A) <> 0 ; sin(2 * B) <> 0 ; sin(2 * C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X92 */
+f:-b * c * (a^2 - b^2 + c^2) * (a^2 + b^2 - c^2)$
+B92:cyclic_coords(f)$
+W92:square_coords(B92)$
+
+/* X(95). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X95 */
+x:B5[1]$ y:B5[2]$ z:B5[3]$
+B95:[1 / x, 1 / y, 1 / z]$
+W95:square_coords(B95)$
+
+/* X(35226). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart18.html#X35226 */
+f:a^8 + 3 * a^6 * b^2 + 3 * a^6 * c^2 - 3 * a^4 * b^4 - 3 *
+    a^4 * b^2 * c^2 - 3 * a^4 * c^4 - a^2 * b^6 + a^2 * b^4 * c^2 + a^2 * b^2 * c^4 - a^2 * c^6 -
+    b^6 * c^2 + 2 * b^4 * c^4 - b^2 * c^6$
+B35226:cyclic_coords(f)$
+
+/* X(162). Original formula restrictions: cos(A) <> 0 ; sin(B - C) <> 0 ; cos(B) <> 0 ; sin(C
+   - A) <> 0 ; cos(C) <> 0 ; sin(A - B) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X162 */
+f:-a * (a - b) * (a + b) * (a - c) * (a + c) * (a^2 - b^2 + c^2)
+    * (a^2 + b^2 - c^2)$
+B162:cyclic_coords(f)$
+W162:square_coords(B162)$
+
+/* X(163). Original formula restrictions: (b ^ 2 - c ^ 2) <> 0 ; (c ^ 2 - a ^ 2) <> 0 ; (a ^ 2
+   - b ^ 2) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X163 */
+f:a^3 * (a - b) * (a + b) * (a - c) * (a + c)$
+B163:cyclic_coords(f)$
+W163:square_coords(B163)$
+
+/* X(174); squared source coordinates. Trilinears: cyclic(sec(A/2)). Original formula
+   restrictions: cos(A / 2) <> 0 ; cos(B / 2) <> 0 ; cos(C / 2) <> 0
+   a^2*sec(A/2)^2=(abc/s)*a/(s-a); common factor abc/s>0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X174 */
+f:a / (s - a)$
+W174:cyclic_coords(f)$
+
+/* X(187). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X187 */
+f:a * a * (2 * a * a - b * b - c * c)$
+B187:cyclic_coords(f)$
+W187:square_coords(B187)$
+
+/* X(41449). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41449 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (7 * a^8 - 14 * a^6 * sum_bc - 90 * a^4 * prod_bc + 33
+    * a^4 * sum_bc^2 + 90 * a^2 * prod_bc * sum_bc - 26 * a^2 * sum_bc^3 - 81 * prod_bc^2 + 18 *
+    prod_bc * sum_bc^2 + sum_bc^4)$
+B41449:cyclic_coords(f)$
+
+/* X(188); squared source coordinates. Trilinears: cyclic(csc(A/2)). Original formula
+   restrictions: sin(A / 2) <> 0 ; sin(B / 2) <> 0 ; sin(C / 2) <> 0
+   a^2*csc(A/2)^2=(4abc*s/H)*a*(s-a); common factor 4abc*s/H>0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X188 */
+f:-a * (a - b - c) / 2$
+W188:cyclic_coords(f)$
+
+/* X(2933). Original formula restrictions: (b * x + a * y) <> 0 ; (c * y + b * z) <> 0 ; (a *
+   z + c * x) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2933 */
+x:B56[1]$ y:B56[2]$ z:B56[3]$
+d:[c^2 * y + b^2 * z, a^2 * z + c^2 * x, b^2 * x + a^2 * y]$
+u:a^2 / d[1]$ v:b^2 / d[2]$ w:c^2 / d[3]$
+B2933:[a^2 * (-u + v + w), b^2 * (u - v + w), c^2 * (u + v - w)]$
+W249:square_coords(B249)$
+
+/* X(33803). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33803 */
+f:a^2 * (a - b) * (a + b) * (a - c) * (a + c) * (a^4 - a^2 *
+    b^2 - a^2 * c^2 + 2 * b^4 - 3 * b^2 * c^2 + 2 * c^4)$
+B33803:cyclic_coords(f)$
+
+/* X(250). Original formula restrictions: cos(A) <> 0 ; sin(B - C) <> 0 ; cos(B) <> 0 ; sin(C
+   - A) <> 0 ; cos(C) <> 0 ; sin(A - B) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X250 */
+f:-a^2 * (a - b)^2 * (a + b)^2 * (a - c)^2 * (a + c)^2 * (a^2 -
+    b^2 + c^2) * (a^2 + b^2 - c^2)$
+B250:cyclic_coords(f)$
+W250:square_coords(B250)$
+
+/* X(38861). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38861 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (a^4 - a^2 * sum_bc + prod_bc) * (a^8 - a^6 * sum_bc +
+    5 * a^4 * prod_bc - a^4 * sum_bc^2 - 4 * a^2 * prod_bc * sum_bc + a^2 * sum_bc^3 - 4 * prod_bc^2
+    + prod_bc * sum_bc^2)$
+B38861:cyclic_coords(f)$
+
+/* X(251). Original formula restrictions: sin(A + omega) <> 0 ; sin(B + omega) <> 0 ; sin(C +
+   omega) <> 0 cot(omega)=Q/(2S), Q=a^2+b^2+c^2. Put W0=sqrt(Q^2+4H)>0.
+   sin(A+omega)=2S*(b^2+c^2)/(bc*W0). Original barycentrics=(abc*W0/(2S))*this vector; the
+   common factor is positive. W0 is eliminated, not adjoined.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X251 */
+f:a * a / (b * b + c * c)$
+B251:cyclic_coords(f)$
+W251:square_coords(B251)$
+
+/* X(254). Original formula restrictions: (u) <> 0 ; (v) <> 0 ; (w) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X254 */
+B254:[B25[1] / B1609[1], B25[2] / B1609[2], B25[3] / B1609[3]]$
+W254:square_coords(B254)$
+
+/* X(259); squared source coordinates. Trilinears: cyclic(cos(A / 2)). Original formula
+   restrictions: a^2*cos(A/2)^2=(s/(abc))*a^3*(s-a); common factor s/(abc)>0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X259 */
+f:-a^3 * (a - b - c) / 2$
+W259:cyclic_coords(f)$
+
+/* X(198). Original formula restrictions: (z) <> 0 ; (x) <> 0 ; (y) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X198 */
+x:B9[1]$ y:B9[2]$ z:B9[3]$
+u:B6[1]$ v:B6[2]$ w:B6[3]$
+h:u / x + v / y + w / z$
+B198:[u * (h - 2 * u / x), v * (h - 2 * v / y), w * (h - 2 * w / z)]$
+
+/* X(266); squared source coordinates. Trilinears: cyclic(sin(A/2)). Original formula
+   restrictions: a^2*sin(A/2)^2=(H/(4s*abc))*a^3/(s-a); common factor H/(4s*abc)>0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X266 */
+f:a^3 / (s - a)$
+W266:cyclic_coords(f)$
+
+/* X(275). Original formula restrictions: cos(A) <> 0 ; cos(B - C) <> 0 ; cos(B) <> 0 ; cos(C
+   - A) <> 0 ; cos(C) <> 0 ; cos(A - B) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X275 */
+f:-(a^2 - b^2 + c^2) * (a^2 + b^2 - c^2) * (a^4 - 2 * a^2 * b^2
+    - a^2 * c^2 + b^4 - b^2 * c^2) * (a^4 - a^2 * b^2 - 2 * a^2 * c^2 - b^2 * c^2 + c^4)$
+B275:cyclic_coords(f)$
+W275:square_coords(B275)$
+
+/* X(226). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X226 */
+x:B63[1]$ y:B63[2]$ z:B63[3]$
+B226:[y + z, z + x, x + y]$
+
+/* X(284). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X284 */
+x:B226[1]$ y:B226[2]$ z:B226[3]$
+B284:[a^2 / x, b^2 / y, c^2 / z]$
+W284:square_coords(B284)$
+
+/* X(365); squared source coordinates. Trilinears: cyclic(sqrt(sin(A))).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X365 */
+f:a^3$
+W365:cyclic_coords(f)$
+
+/* X(366); squared source coordinates. Trilinears: cyclic(sqrt(csc(A))).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X366 */
+f:a$
+W366:cyclic_coords(f)$
+
+/* X(508); squared source coordinates. Trilinears: cyclic(sec(A/2)*sqrt(csc(A))).
+   The squared first coordinate is (abc)^2/(s*S*(s-a)), where S=2*area.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X508 */
+f:1 / (s - a)$
+W508:cyclic_coords(f)$
+
+/* X(23852). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart12.html#X23852 */
+f:a^2 * (a^5 - a^4 * b - a^4 * c + a * b^4 + a * c^4 - b^5 +
+    b^4 * c + b * c^4 - c^5)$
+B23852:cyclic_coords(f)$
+
+/* X(509); squared source coordinates. Trilinears: cyclic(sqrt(tan(A/2))).
+   The squared first coordinate is S*a^2/(2*s*(s-a)), where S=2*area.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X509 */
+f:a * a / (s - a)$
+W509:cyclic_coords(f)$
+
+/* X(1486). Original formula restrictions: (z) <> 0 ; (x) <> 0 ; (y) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1486 */
+x:B7[1]$ y:B7[2]$ z:B7[3]$
+u:B6[1]$ v:B6[2]$ w:B6[3]$
+h:u / x + v / y + w / z$
+B1486:[u * (h - 2 * u / x), v * (h - 2 * v / y), w * (h - 2 * w / z)]$
+
+/* X(512). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X512 */
+x:B99[1]$ y:B99[2]$ z:B99[3]$
+B512:[a^2 / x, b^2 / y, c^2 / z]$
+W512:square_coords(B512)$
+
+/* X(33704). Original formula restrictions: (b * x + a * y) <> 0 ; (c * y + b * z) <> 0 ; (a *
+   z + c * x) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33704 */
+x:B99[1]$ y:B99[2]$ z:B99[3]$
+d:[c^2 * y + b^2 * z, a^2 * z + c^2 * x, b^2 * x + a^2 * y]$
+u:a^2 / d[1]$ v:b^2 / d[2]$ w:c^2 / d[3]$
+B33704:[a^2 * (-u + v + w), b^2 * (u - v + w), c^2 * (u + v - w)]$
+
+/* X(513). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X513 */
+f:a * (b - c)$
+B513:cyclic_coords(f)$
+W513:square_coords(B513)$
+
+/* X(38863). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38863 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^6 - 2 * a^5 * sum_bc + 2 * a^4 * prod_bc + a^4 *
+    sum_bc^2 - 2 * a^3 * prod_bc * sum_bc - 7 * a^2 * prod_bc^2 + 6 * a^2 * prod_bc * sum_bc^2 - a^2
+    * sum_bc^4 + 24 * a * prod_bc^2 * sum_bc - 14 * a * prod_bc * sum_bc^3 + 2 * a * sum_bc^5 + 8 *
+    prod_bc^3 - 18 * prod_bc^2 * sum_bc^2 + 8 * prod_bc * sum_bc^4 - sum_bc^6)$
+B38863:cyclic_coords(f)$
+W523:square_coords(B523)$
+
+/* X(338). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X338 */
+x:B249[1]$ y:B249[2]$ z:B249[3]$
+B338:[1 / x, 1 / y, 1 / z]$
+
+/* X(30715). Original formula restrictions: (z) <> 0 ; (x) <> 0 ; (y) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart16.html#X30715 */
+x:B338[1]$ y:B338[2]$ z:B338[3]$
+u:B6[1]$ v:B6[2]$ w:B6[3]$
+h:u / x + v / y + w / z$
+B30715:[u * (h - 2 * u / x), v * (h - 2 * v / y), w * (h - 2 * w / z)]$
+
+/* X(648). Original formula restrictions: sin(2 * A) <> 0 ; sin(B - C) <> 0 ; sin(2 * B) <> 0
+   ; sin(C - A) <> 0 ; sin(2 * C) <> 0 ; sin(A - B) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X648 */
+f:-(a - b) * (a + b) * (a - c) * (a + c) * (a^2 - b^2 + c^2) *
+    (a^2 + b^2 - c^2)$
+B648:cyclic_coords(f)$
+W648:square_coords(B648)$
+
+/* X(649). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X649 */
+f:a^2 * (b - c)$
+B649:cyclic_coords(f)$
+W649:square_coords(B649)$
+
+/* X(41395). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41395 */
+f:a^2 * (a^4 - 2 * a^3 * b - 2 * a^3 * c - a^2 * b^2 + 8 * a^2
+    * b * c - a^2 * c^2 + 2 * a * b^3 - 4 * a * b^2 * c - 4 * a * b * c^2 + 2 * a * c^3 - b^4 + 2 *
+    b^3 * c - b^2 * c^2 + 2 * b * c^3 - c^4)$
+B41395:cyclic_coords(f)$
+
+/* X(651). Original formula restrictions: (cos(B) - cos(C)) <> 0 ; (cos(C) - cos(A)) <> 0 ;
+   (cos(A) - cos(B)) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X651 */
+f:a * (a - b) * (a - c) * (a - b + c) * (a + b - c)$
+B651:cyclic_coords(f)$
+W651:square_coords(B651)$
+
+/* X(662). Original formula restrictions: (cot(B) - cot(C)) <> 0 ; sin(B) <> 0 ; sin(C) <> 0 ;
+   (cot(C) - cot(A)) <> 0 ; sin(A) <> 0 ; (cot(A) - cot(B)) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X662 */
+f:-a * (a - b) * (a + b) * (a - c) * (a + c)$
+B662:cyclic_coords(f)$
+W662:square_coords(B662)$
+
+/* X(895). Original formula restrictions: (b ^ 2 + c ^ 2 - 2 * a ^ 2) <> 0 ; (c ^ 2 + a ^ 2 -
+   2 * b ^ 2) <> 0 ; (a ^ 2 + b ^ 2 - 2 * c ^ 2) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X895 */
+f:a^2 * (a^2 - 2 * b^2 + c^2) * (a^2 - b^2 - c^2) * (a^2 + b^2 -
+    2 * c^2)$
+B895:cyclic_coords(f)$
+W895:square_coords(B895)$
+
+/* X(38885). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38885 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (a^12 + a^10 * sum_bc + 5 * a^8 * prod_bc - 4 * a^8 *
+    sum_bc^2 + 14 * a^6 * prod_bc * sum_bc - 2 * a^6 * sum_bc^3 - 4 * a^4 * prod_bc^2 - 20 * a^4 *
+    prod_bc * sum_bc^2 + 5 * a^4 * sum_bc^4 + 40 * a^2 * prod_bc^2 * sum_bc - 14 * a^2 * prod_bc *
+    sum_bc^3 + a^2 * sum_bc^5 - 28 * prod_bc^2 * sum_bc^2 + 15 * prod_bc * sum_bc^4 - 2 *
+    sum_bc^6)$
+B38885:cyclic_coords(f)$
+
+/* X(943). Original formula restrictions: (2 * a * b * c + (b + c) * (a - b + c) * (a + b -
+   c)) <> 0 ; (2 * b * c * a + (c + a) * (b - c + a) * (b + c - a)) <> 0 ; (2 * c * a * b + (a
+   + b) * (c - a + b) * (c + a - b)) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X943 */
+f:a * (a^3 - a^2 * b - a * b^2 - 2 * a * b * c - a * c^2 + b^3 -
+    b * c^2) * (a^3 - a^2 * c - a * b^2 - 2 * a * b * c - a * c^2 - b^2 * c + c^3)$
+B943:cyclic_coords(f)$
+W943:square_coords(B943)$
+
+/* X(38856). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38856 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a * (a^6 + 3 * a^5 * sum_bc + a^4 * prod_bc + 2 * a^4 *
+    sum_bc^2 + 4 * a^3 * prod_bc * sum_bc - 2 * a^3 * sum_bc^3 + 8 * a^2 * prod_bc * sum_bc^2 - 3 *
+    a^2 * sum_bc^4 + 4 * a * prod_bc * sum_bc^3 - a * sum_bc^5 + 4 * prod_bc^2 * sum_bc^2 - prod_bc
+    * sum_bc^4)$
+B38856:cyclic_coords(f)$
+
+/* X(959). Original formula restrictions: ((b + c - a) * (a ^ 2 + a * b + a * c + 2 * b * c))
+   <> 0 ; ((c + a - b) * (b ^ 2 + b * c + b * a + 2 * c * a)) <> 0 ; ((a + b - c) * (c ^ 2 + c
+   * a + c * b + 2 * a * b)) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X959 */
+f:-a * (a - b + c) * (a + b - c) * (a * b + 2 * a * c + b^2 + b
+    * c) * (2 * a * b + a * c + b * c + c^2)$
+B959:cyclic_coords(f)$
+W959:square_coords(B959)$
+
+/* X(38881). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38881 */
+f:a^2 * (a - b + c) * (a + b - c) * (a^6 - a^4 * b^2 - 2 * a^4
+    * b * c - a^4 * c^2 - 4 * a^3 * b^2 * c - 4 * a^3 * b * c^2 - a^2 * b^4 - 4 * a^2 * b^3 * c - 4
+    * a^2 * b^2 * c^2 - 4 * a^2 * b * c^3 - a^2 * c^4 - 4 * a * b^3 * c^2 - 4 * a * b^2 * c^3 + b^6
+    + 2 * b^5 * c + b^4 * c^2 + b^2 * c^4 + 2 * b * c^5 + c^6)$
+B38881:cyclic_coords(f)$
+
+/* X(1126). Original formula restrictions: (2 * a + b + c) <> 0 ; (a + 2 * b + c) <> 0 ; (a +
+   b + 2 * c) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1126 */
+f:a^2 * (a + b + 2 * c) * (a + 2 * b + c)$
+B1126:cyclic_coords(f)$
+W1126:square_coords(B1126)$
+
+/* X(33771). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33771 */
+f:a^2 * (a^2 - a * b - a * c - 2 * b^2 - 3 * b * c - 2 *
+    c^2)$
+B33771:cyclic_coords(f)$
+
+/* X(34). Original formula restrictions: cos(A) <> 0 ; cos(B) <> 0 ; cos(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X34 */
+f:a * (a - b + c) * (a + b - c) * (a^2 - b^2 + c^2) * (a^2 + b^2
+    - c^2)$
+B34:cyclic_coords(f)$
+
+/* X(1167). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1167 */
+x:B34[1]$ y:B34[2]$ z:B34[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B1167:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W1167:square_coords(B1167)$
+
+/* X(38857). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38857 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^8 - a^7 * sum_bc + 7 * a^6 * prod_bc - 3 * a^6 *
+    sum_bc^2 - 6 * a^5 * prod_bc * sum_bc + 3 * a^5 * sum_bc^3 + 8 * a^4 * prod_bc^2 - 15 * a^4 *
+    prod_bc * sum_bc^2 + 3 * a^4 * sum_bc^4 - 8 * a^3 * prod_bc^2 * sum_bc + 12 * a^3 * prod_bc *
+    sum_bc^3 - 3 * a^3 * sum_bc^5 - 16 * a^2 * prod_bc^2 * sum_bc^2 + 9 * a^2 * prod_bc * sum_bc^4 -
+    a^2 * sum_bc^6 + 8 * a * prod_bc^2 * sum_bc^3 - 6 * a * prod_bc * sum_bc^5 + a * sum_bc^7 - 16 *
+    prod_bc^3 * sum_bc^2 + 8 * prod_bc^2 * sum_bc^4 - prod_bc * sum_bc^6)$
+B38857:cyclic_coords(f)$
+
+/* X(1169). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1169 */
+x:B37[1]$ y:B37[2]$ z:B37[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B1169:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W1169:square_coords(B1169)$
+
+/* X(38858). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38858 */
+f:a^2 * (a + b) * (a + c) * (a^4 + a^3 * b + a^3 * c + a^2 *
+    b^2 + 3 * a^2 * b * c + a^2 * c^2 + a * b^3 + a * b^2 * c + a * b * c^2 + a * c^3 - b^3 * c - 2
+    * b^2 * c^2 - b * c^3)$
+B38858:cyclic_coords(f)$
+
+/* X(1170). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1170 */
+x:B41[1]$ y:B41[2]$ z:B41[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B1170:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W1170:square_coords(B1170)$
+
+/* X(38859). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38859 */
+f:a * (a - b + c)^2 * (a + b - c)^2 * (a^2 - a * b - a * c - b
+    * c)$
+B38859:cyclic_coords(f)$
+
+/* X(1171). Original formula restrictions: ((b + c) * (2 * a + b + c)) <> 0 ; ((c + a) * (2 *
+   b + c + a)) <> 0 ; ((a + b) * (2 * c + a + b)) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1171 */
+f:a^2 * (a + b) * (a + c) * (a + b + 2 * c) * (a + 2 * b +
+    c)$
+B1171:cyclic_coords(f)$
+W1171:square_coords(B1171)$
+
+/* X(33774). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33774 */
+f:a^2 * (a + b) * (a + c) * (a^2 + 3 * a * b + 3 * a * c + b *
+    c)$
+B33774:cyclic_coords(f)$
+
+/* X(1172). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1172 */
+x:B48[1]$ y:B48[2]$ z:B48[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B1172:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W1172:square_coords(B1172)$
+
+/* X(38860). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38860 */
+f:a * (a^2 - b^2 + c^2) * (a^2 + b^2 - c^2) * (a^6 + a^5 * b +
+    a^5 * c - 2 * a^4 * b^2 - a^4 * b * c - 2 * a^4 * c^2 - 2 * a^3 * b^3 - 2 * a^3 * c^3 + a^2 *
+    b^4 + 2 * a^2 * b^2 * c^2 + a^2 * c^4 + a * b^5 - a * b^4 * c - a * b * c^4 + a * c^5 + b^5 * c
+    - 2 * b^3 * c^3 + b * c^5)$
+B38860:cyclic_coords(f)$
+
+/* X(1173). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1173 */
+x:B54[1]$ y:B54[2]$ z:B54[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B1173:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W1173:square_coords(B1173)$
+
+/* X(38848). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38848 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (a^8 - a^6 * sum_bc + 5 * a^4 * prod_bc - 3 * a^4 *
+    sum_bc^2 - 20 * a^2 * prod_bc * sum_bc + 5 * a^2 * sum_bc^3 - 28 * prod_bc^2 + 15 * prod_bc *
+    sum_bc^2 - 2 * sum_bc^4)$
+B38848:cyclic_coords(f)$
+
+/* X(1174). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1174 */
+x:B57[1]$ y:B57[2]$ z:B57[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B1174:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W1174:square_coords(B1174)$
+
+/* X(38849). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38849 */
+f:a^2 * (a^4 - 3 * a^3 * b - 3 * a^3 * c + 3 * a^2 * b^2 + a^2
+    * b * c + 3 * a^2 * c^2 - a * b^3 + a * b^2 * c + a * b * c^2 - a * c^3 + b^3 * c - 2 * b^2 *
+    c^2 + b * c^3)$
+B38849:cyclic_coords(f)$
+
+/* X(1175). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1175 */
+x:B65[1]$ y:B65[2]$ z:B65[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B1175:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W1175:square_coords(B1175)$
+
+/* X(38850). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38850 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^2 + a * sum_bc + prod_bc) * (a^6 - a^5 * sum_bc +
+    a^4 * prod_bc - 2 * a^4 * sum_bc^2 - 4 * a^3 * prod_bc * sum_bc + 2 * a^3 * sum_bc^3 - 2 * a^2 *
+    prod_bc * sum_bc^2 + a^2 * sum_bc^4 + 4 * a * prod_bc * sum_bc^3 - a * sum_bc^5 - 4 * prod_bc^2
+    * sum_bc^2 + prod_bc * sum_bc^4)$
+B38850:cyclic_coords(f)$
+
+/* X(1177). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1177 */
+x:B67[1]$ y:B67[2]$ z:B67[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B1177:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W1177:square_coords(B1177)$
+
+/* X(38851). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38851 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (a^12 - a^10 * sum_bc + 7 * a^8 * prod_bc - 2 * a^8 *
+    sum_bc^2 - 6 * a^6 * prod_bc * sum_bc + 2 * a^6 * sum_bc^3 + 14 * a^4 * prod_bc^2 - 8 * a^4 *
+    prod_bc * sum_bc^2 + a^4 * sum_bc^4 - 8 * a^2 * prod_bc^2 * sum_bc + 6 * a^2 * prod_bc *
+    sum_bc^3 - a^2 * sum_bc^5 - 4 * prod_bc^2 * sum_bc^2 + prod_bc * sum_bc^4)$
+B38851:cyclic_coords(f)$
+
+/* X(1383). Original formula restrictions: (2 * b ^ 2 + 2 * c ^ 2 - a ^ 2) <> 0 ; (2 * c ^ 2 +
+   2 * a ^ 2 - b ^ 2) <> 0 ; (2 * a ^ 2 + 2 * b ^ 2 - c ^ 2) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1383 */
+f:-a^2 * (2 * a^2 - b^2 + 2 * c^2) * (2 * a^2 + 2 * b^2 -
+    c^2)$
+B1383:cyclic_coords(f)$
+W1383:square_coords(B1383)$
+
+/* X(41394). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41394 */
+f:a^2 * (7 * a^4 + 8 * a^2 * b^2 + 8 * a^2 * c^2 + b^4 - 16 *
+    b^2 * c^2 + c^4)$
+B41394:cyclic_coords(f)$
+
+/* X(294). Original formula restrictions: (b ^ 2 + c ^ 2 - a * b - a * c) <> 0 ; (c ^ 2 + a ^
+   2 - b * c - b * a) <> 0 ; (a ^ 2 + b ^ 2 - c * a - c * b) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X294 */
+f:a * (a - b - c) * (a^2 - a * b - b * c + c^2) * (a^2 - a * c +
+    b^2 - b * c)$
+B294:cyclic_coords(f)$
+
+/* X(1438). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1438 */
+B1438:[(1 - (b^2 + c^2 - a^2) / (2 * b * c)) * B294[1], (1 - (c^2 + a^2 - b^2) / (2 *
+    c * a)) * B294[2], (1 - (a^2 + b^2 - c^2) / (2 * a * b)) * B294[3]]$
+W1438:square_coords(B1438)$
+
+/* X(38865). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38865 */
+f:a^2 * (a^4 - a^3 * b - a^3 * c + a^2 * b^2 - 3 * a^2 * b * c
+    + a^2 * c^2 + a * b^3 + a * b^2 * c + a * b * c^2 + a * c^3 - b^3 * c - b * c^3)$
+B38865:cyclic_coords(f)$
+
+/* X(98). Original formula restrictions: x+y+z <> 0 ; u+v+w <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X98 */
+x:B99[1]$ y:B99[2]$ z:B99[3]$
+u:B3[1]$ v:B3[2]$ w:B3[3]$
+B98:[2 * u * (x + y + z) - x * (u + v + w), 2 * v * (x + y + z) - y * (u + v + w), 2 *
+    w * (x + y + z) - z * (u + v + w)]$
+
+/* X(1976). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1976 */
+x:B6[1]$ y:B6[2]$ z:B6[3]$
+u:B98[1]$ v:B98[2]$ w:B98[3]$
+B1976:[x * u, y * v, z * w]$
+W1976:square_coords(B1976)$
+
+/* X(38880). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38880 */
+f:a^2 * (a^8 - a^6 * b^2 - a^6 * c^2 + a^4 * b^4 - 3 * a^4 *
+    b^2 * c^2 + a^4 * c^4 + a^2 * b^6 + a^2 * b^4 * c^2 + a^2 * b^2 * c^4 + a^2 * c^6 - b^6 * c^2 -
+    b^2 * c^6)$
+B38880:cyclic_coords(f)$
+
+/* X(2162). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2162 */
+B2162:[a^3 / B43[1], b^3 / B43[2], c^3 / B43[3]]$
+W2162:square_coords(B2162)$
+
+/* X(41397). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41397 */
+f:a^2 * (a^2 * b^2 - 6 * a^2 * b * c + a^2 * c^2 + 2 * a * b^2
+    * c + 2 * a * b * c^2 + b^2 * c^2)$
+B41397:cyclic_coords(f)$
+
+/* X(2163). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2163 */
+B2163:[a^3 / B45[1], b^3 / B45[2], c^3 / B45[3]]$
+W2163:square_coords(B2163)$
+
+/* X(41453). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41453 */
+f:a^2 * (7 * a^2 + 8 * a * b + 8 * a * c + b^2 - 16 * b * c +
+    c^2)$
+B41453:cyclic_coords(f)$
+
+/* X(1193). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1193 */
+f:a^2 * (a * b + a * c + b^2 + c^2)$
+B1193:cyclic_coords(f)$
+
+/* X(2298). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2298 */
+B2298:[a^3 / B1193[1], b^3 / B1193[2], c^3 / B1193[3]]$
+W2298:square_coords(B2298)$
+
+/* X(38871). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38871 */
+f:a * (a^4 + a^3 * b + a^3 * c - a^2 * b^2 - a^2 * b * c - a^2
+    * c^2 - a * b^3 - a * b^2 * c - a * b * c^2 - a * c^3 - b^3 * c - 2 * b^2 * c^2 - b * c^3)$
+B38871:cyclic_coords(f)$
+
+/* X(1319). Original formula restrictions: (b + c - a) <> 0 ; (c + a - b) <> 0 ; (a + b - c)
+   <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1319 */
+f:a * (a - b + c) * (a + b - c) * (2 * a - b - c)$
+B1319:cyclic_coords(f)$
+
+/* X(2316). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2316 */
+B2316:[a^3 / B1319[1], b^3 / B1319[2], c^3 / B1319[3]]$
+W2316:square_coords(B2316)$
+
+/* X(38886). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38886 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^6 + a^5 * sum_bc + 5 * a^4 * prod_bc - 4 * a^4 *
+    sum_bc^2 + 14 * a^3 * prod_bc * sum_bc - 2 * a^3 * sum_bc^3 - 4 * a^2 * prod_bc^2 - 20 * a^2 *
+    prod_bc * sum_bc^2 + 5 * a^2 * sum_bc^4 + 40 * a * prod_bc^2 * sum_bc - 14 * a * prod_bc *
+    sum_bc^3 + a * sum_bc^5 - 28 * prod_bc^2 * sum_bc^2 + 15 * prod_bc * sum_bc^4 - 2 * sum_bc^6)$
+B38886:cyclic_coords(f)$
+
+/* X(27). Original formula restrictions: (b + c) <> 0 ; cos(A) <> 0 ; (c + a) <> 0 ; cos(B) <>
+   0 ; (a + b) <> 0 ; cos(C) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X27 */
+f:-(a + b) * (a + c) * (a^2 - b^2 + c^2) * (a^2 + b^2 - c^2)$
+B27:cyclic_coords(f)$
+
+/* X(2983). Original formula restrictions: (b * y + c * z) <> 0 ; (c * z + a * x) <> 0 ; (a *
+   x + b * y) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2983 */
+x:B27[1]$ y:B27[2]$ z:B27[3]$
+B2983:[a^2 * y * z / (y + z), b^2 * z * x / (z + x), c^2 * x * y / (x + y)]$
+W2983:square_coords(B2983)$
+
+/* X(38868). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38868 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^6 + 3 * a^5 * sum_bc + a^4 * prod_bc + 4 * a^3 *
+    prod_bc * sum_bc - 2 * a^3 * sum_bc^3 - 2 * a^2 * prod_bc * sum_bc^2 + a^2 * sum_bc^4 + 4 * a *
+    prod_bc * sum_bc^3 - a * sum_bc^5 - 8 * prod_bc^2 * sum_bc^2 + 9 * prod_bc * sum_bc^4 - 2 *
+    sum_bc^6)$
+B38868:cyclic_coords(f)$
+
+/* X(2987). Original formula restrictions: (b * y + c * z) <> 0 ; (c * z + a * x) <> 0 ; (a *
+   x + b * y) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2987 */
+x:B98[1]$ y:B98[2]$ z:B98[3]$
+B2987:[a^2 * y * z / (y + z), b^2 * z * x / (z + x), c^2 * x * y / (x + y)]$
+W2987:square_coords(B2987)$
+
+/* X(38873). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38873 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (a^8 + a^6 * sum_bc + a^4 * prod_bc - 3 * a^4 *
+    sum_bc^2 - 6 * a^2 * prod_bc * sum_bc + 3 * a^2 * sum_bc^3 - 8 * prod_bc^2 + 9 * prod_bc *
+    sum_bc^2 - 2 * sum_bc^4)$
+B38873:cyclic_coords(f)$
+
+/* X(3108). Original formula restrictions: (b * y + c * z) <> 0 ; (c * z + a * x) <> 0 ; (a *
+   x + b * y) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart3.html#X3108 */
+x:B83[1]$ y:B83[2]$ z:B83[3]$
+B3108:[a^2 * y * z / (y + z), b^2 * z * x / (z + x), c^2 * x * y / (x + y)]$
+W3108:square_coords(B3108)$
+
+/* X(38862). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38862 */
+f:a^2 * (a^4 - a^2 * b^2 - a^2 * c^2 - 2 * b^4 - 3 * b^2 * c^2
+    - 2 * c^4)$
+B38862:cyclic_coords(f)$
+
+/* X(3426). Original formula restrictions: (3 * cos(A) - sin(B) * sin(C)) <> 0 ; (3 * cos(B) -
+   sin(C) * sin(A)) <> 0 ; (3 * cos(C) - sin(A) * sin(B)) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart3.html#X3426 */
+f:-a^2 * (a^4 - 2 * a^2 * b^2 + 4 * a^2 * c^2 + b^4 + 4 * b^2 *
+    c^2 - 5 * c^4) * (a^4 + 4 * a^2 * b^2 - 2 * a^2 * c^2 - 5 * b^4 + 4 * b^2 * c^2 + c^4) / 2$
+B3426:cyclic_coords(f)$
+W3426:square_coords(B3426)$
+
+/* X(41447). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41447 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (23 * a^8 - 44 * a^6 * sum_bc + 80 * a^4 * prod_bc - 6
+    * a^4 * sum_bc^2 - 208 * a^2 * prod_bc * sum_bc + 52 * a^2 * sum_bc^3 - 112 * prod_bc^2 + 128 *
+    prod_bc * sum_bc^2 - 25 * sum_bc^4)$
+B41447:cyclic_coords(f)$
+
+/* X(3431). Original formula restrictions: (a ^ 4 + a ^ 2 * (b ^ 2 + c ^ 2) - 2 * (b ^ 2 - c ^
+   2) ^ 2) <> 0 ; (b ^ 4 + b ^ 2 * (c ^ 2 + a ^ 2) - 2 * (c ^ 2 - a ^ 2) ^ 2) <> 0 ; (c ^ 4 +
+   c ^ 2 * (a ^ 2 + b ^ 2) - 2 * (a ^ 2 - b ^ 2) ^ 2) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart3.html#X3431 */
+f:a^2 * (2 * a^4 - 4 * a^2 * b^2 - a^2 * c^2 + 2 * b^4 - b^2 *
+    c^2 - c^4) * (2 * a^4 - a^2 * b^2 - 4 * a^2 * c^2 - b^4 - b^2 * c^2 + 2 * c^4)$
+B3431:cyclic_coords(f)$
+W3431:square_coords(B3431)$
+
+/* X(41450). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41450 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (7 * a^8 - 22 * a^6 * sum_bc - 50 * a^4 * prod_bc + 24
+    * a^4 * sum_bc^2 + 40 * a^2 * prod_bc * sum_bc - 10 * a^2 * sum_bc^3 - 56 * prod_bc^2 + 10 *
+    prod_bc * sum_bc^2 + sum_bc^4)$
+B41450:cyclic_coords(f)$
+
+/* X(3445). Original formula restrictions: (3 * a - b - c) <> 0 ; (3 * b - c - a) <> 0 ; (3 *
+   c - a - b) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart3.html#X3445 */
+f:a^2 * (a - 3 * b + c) * (a + b - 3 * c)$
+B3445:cyclic_coords(f)$
+W3445:square_coords(B3445)$
+
+/* X(33804). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33804 */
+f:a^2 * (7 * a^2 - 2 * a * b - 2 * a * c - 9 * b^2 + 14 * b *
+    c - 9 * c^2)$
+B33804:cyclic_coords(f)$
+
+/* X(3451). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart3.html#X3451 */
+x:B9[1]$ y:B9[2]$ z:B9[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B3451:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W3451:square_coords(B3451)$
+
+/* X(38855). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38855 */
+f:a^2 * (a - b + c) * (a + b - c) * (a^4 - a^3 * b - a^3 * c -
+    a^2 * b^2 + 5 * a^2 * b * c - a^2 * c^2 + a * b^3 + a * b^2 * c + a * b * c^2 + a * c^3 - b^3 *
+    c - 2 * b^2 * c^2 - b * c^3)$
+B38855:cyclic_coords(f)$
+
+/* X(5374); squared source coordinates. Trilinears: cyclic(sqrt(cot(A))). Nonobtuse triangles.
+   Here cot(A)=d_a/(2*S), with S twice the area. The ordinary square
+   removes the branch even at the obtuse trial triangle.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart4.html#X5374 */
+f:a * a * (b * b + c * c - a * a)$
+W5374:cyclic_coords(f)$
+
+/* X(159). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X159 */
+f:a^2 * ((a * a + b * b + c * c) * a * a * (b * b + c * c - a *
+    a) - (b * b + c * c) * (c * c + a * a - b * b) * (a * a + b * b - c * c))$
+B159:cyclic_coords(f)$
+
+/* X(6727); squared source coordinates. Trilinears: cyclic(sec((B-C)/2)). Original formula
+   restrictions: cos(B / 2 - C / 2) <> 0 ; cos(C / 2 - A / 2) <> 0 ; cos(A / 2 - B / 2) <> 0
+   a^2*sec((B-C)/2)^2=2a^2/(1+cos(B-C)).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart4.html#X6727 */
+cos_difference:((c * c + a * a - b * b) * (a * a + b * b - c * c) + 4 * H) / (4 * a * a * b * c)$
+f:2 * a * a / (1 + cos_difference)$
+W6727:cyclic_coords(f)$
+
+/* X(23846). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart12.html#X23846 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^4 * sum_bc + a^3 * sum_bc^2 + a^2 * prod_bc *
+    sum_bc - a^2 * sum_bc^3 + 4 * a * prod_bc^2 + 2 * a * prod_bc * sum_bc^2 - a * sum_bc^4 - 4 *
+    prod_bc^2 * sum_bc + prod_bc * sum_bc^3)$
+B23846:cyclic_coords(f)$
+
+/* X(6733); squared source coordinates. Trilinears: cyclic(csc((B-C)/2)). Original formula
+   restrictions: sin(B / 2 - C / 2) <> 0 ; sin(C / 2 - A / 2) <> 0 ; sin(A / 2 - B / 2) <> 0
+   a^2*csc((B-C)/2)^2=2a^2/(1-cos(B-C)); B<>C in original domain. Half-angle sign is never
+   discarded in a target. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart4.html#X6733 */
+cos_difference:((c * c + a * a - b * b) * (a * a + b * b - c * c) + 4 * H) / (4 * a * a * b * c)$
+f:2 * a * a / (1 - cos_difference)$
+W6733:cyclic_coords(f)$
+
+/* X(23845). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart12.html#X23845 */
+f:a^2 * (a - b) * (a - c) * (a * b + a * c + b^2 - 2 * b * c +
+    c^2)$
+B23845:cyclic_coords(f)$
+
+/* X(7121). Original formula restrictions: (a * b + a * c - b * c) <> 0 ; (b * c + b * a - c *
+   a) <> 0 ; (c * a + c * b - a * b) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart5.html#X7121 */
+f:a^3 * (a * b - a * c - b * c) * (a * b - a * c + b * c)$
+B7121:cyclic_coords(f)$
+W7121:square_coords(B7121)$
+
+/* X(41396). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41396 */
+f:a^2 * (a * b - a * c - b * c) * (a * b - a * c + b * c) *
+    (a^2 * b^2 + a^2 * c^2 - 2 * a * b^2 * c - 2 * a * b * c^2 + b^2 * c^2)$
+B41396:cyclic_coords(f)$
+
+/* X(7123). Original formula restrictions: (a ^ 2 + (b - c) ^ 2) <> 0 ; (b ^ 2 + (c - a) ^ 2)
+   <> 0 ; (c ^ 2 + (a - b) ^ 2) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart5.html#X7123 */
+f:a^2 * (a^2 - 2 * a * b + b^2 + c^2) * (a^2 - 2 * a * c + b^2
+    + c^2)$
+B7123:cyclic_coords(f)$
+W7123:square_coords(B7123)$
+
+/* X(38876). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38876 */
+f:a^2 * (a^4 - 4 * a^3 * b - 4 * a^3 * c + 6 * a^2 * b^2 + 4 *
+    a^2 * b * c + 6 * a^2 * c^2 - 4 * a * b^3 - 4 * a * b^2 * c - 4 * a * b * c^2 - 4 * a * c^3 +
+    b^4 + 4 * b^3 * c - 2 * b^2 * c^2 + 4 * b * c^3 + c^4)$
+B38876:cyclic_coords(f)$
+
+/* X(14079); squared source coordinates. Trilinears: cyclic(abs(b-c)).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart8.html#X14079 */
+f:a * a * (b - c)^2$
+W14079:cyclic_coords(f)$
+
+/* X(14086); squared source coordinates. Trilinears: cyclic(abs(sin(B - C))).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart8.html#X14086 */
+f:(b - c)^2 * (b + c)^2$
+W14086:cyclic_coords(f)$
+
+/* X(14085); squared source coordinates. Trilinears: cyclic(B37[1]/abs(b^2-c^2)). Original
+   formula restrictions: (u) <> 0 ; (v) <> 0 ; (w) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart8.html#X14085 */
+W14085:[a^2 * W37[1] / W14086[1], b^2 * W37[2] / W14086[2], c^2 * W37[3] /
+    W14086[3]]$
+
+/* X(101). Original formula restrictions: (b - c) <> 0 ; (c - a) <> 0 ; (a - b) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X101 */
+f:a^2 * (a - b) * (a - c)$
+B101:cyclic_coords(f)$
+
+/* X(14088); squared source coordinates. Trilinears: cyclic(B58[1]*abs(b^2-c^2)/a).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart8.html#X14088 */
+x:W58[1]$ y:W58[2]$ z:W58[3]$
+u:W14086[1]$ v:W14086[2]$ w:W14086[3]$
+W14088:[x * u, y * v, z * w]$
+
+/* X(14089); squared source coordinates. Trilinears: cyclic(1/(a*abs(b^2-c^2))). Original
+   formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart8.html#X14089 */
+W14089:[1 / W14086[1], 1 / W14086[2], 1 / W14086[3]]$
+
+/* X(14090); squared source coordinates. Trilinears: cyclic(a*abs(b^2-c^2)). Original formula
+   restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart8.html#X14090 */
+W14090:[a^4 * W14086[1], b^4 * W14086[2], c^4 * W14086[3]]$
+
+/* X(14483). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart8.html#X14483 */
+f:a^2 * (a^4 - 5 * a^2 * b^2 - 2 * a^2 * c^2 + 4 * b^4 - 5 *
+    b^2 * c^2 + c^4) * (a^4 - 2 * a^2 * b^2 - 5 * a^2 * c^2 + b^4 - 5 * b^2 * c^2 + 4 * c^4)$
+B14483:cyclic_coords(f)$
+W14483:square_coords(B14483)$
+
+/* X(41448). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41448 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (7 * a^8 - 13 * a^6 * sum_bc + 13 * a^4 * prod_bc - 3
+    * a^4 * sum_bc^2 - 68 * a^2 * prod_bc * sum_bc + 17 * a^2 * sum_bc^3 - 92 * prod_bc^2 + 55 *
+    prod_bc * sum_bc^2 - 8 * sum_bc^4)$
+B41448:cyclic_coords(f)$
+
+/* X(2986). Original formula restrictions: (1 + cos(2 * B) + cos(2 * C)) <> 0 ; (1 + cos(2 *
+   C) + cos(2 * A)) <> 0 ; (1 + cos(2 * A) + cos(2 * B)) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2986 */
+f:-(a^6 - 2 * a^4 * b^2 - a^4 * c^2 + a^2 * b^4 + 2 * a^2 * b^2
+    * c^2 - a^2 * c^4 + b^4 * c^2 - 2 * b^2 * c^4 + c^6) * (a^6 - a^4 * b^2 - 2 * a^4 * c^2 - a^2 *
+    b^4 + 2 * a^2 * b^2 * c^2 + a^2 * c^4 + b^6 - 2 * b^4 * c^2 + b^2 * c^4)$
+B2986:cyclic_coords(f)$
+
+/* X(14910). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart8.html#X14910 */
+x:B6[1]$ y:B6[2]$ z:B6[3]$
+u:B2986[1]$ v:B2986[2]$ w:B2986[3]$
+B14910:[x * u, y * v, z * w]$
+W14910:square_coords(B14910)$
+
+/* X(38872). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38872 */
+sum_bc:b * b + c * c$
+prod_bc:b * b * c * c$
+f:a^2 * (a^12 - 3 * a^10 * sum_bc + 3 * a^8 * prod_bc + 2 *
+    a^8 * sum_bc^2 - 12 * a^6 * prod_bc * sum_bc + 2 * a^6 * sum_bc^3 - 6 * a^4 * prod_bc^2 + 14 *
+    a^4 * prod_bc * sum_bc^2 - 3 * a^4 * sum_bc^4 - 4 * a^2 * prod_bc * sum_bc^3 + a^2 * sum_bc^5 -
+    16 * prod_bc^3 + 8 * prod_bc^2 * sum_bc^2 - prod_bc * sum_bc^4)$
+B38872:cyclic_coords(f)$
+
+/* X(18297); squared source coordinates. Trilinears: cyclic(csc(A)/sqrt(sin(A))).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart10.html#X18297 */
+f:b * c$
+W18297:cyclic_coords(f)$
+
+/* X(23849). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart12.html#X23849 */
+f:a^2 * (a^5 - b^5 - c^5)$
+B23849:cyclic_coords(f)$
+
+/* X(18753); squared source coordinates. Trilinears: cyclic(sin(A)^(3/2)).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart10.html#X18753 */
+f:a^5$
+W18753:cyclic_coords(f)$
+
+/* X(2176). Original formula restrictions: (x) <> 0 ; (y) <> 0 ; (z) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2176 */
+B2176:[a^3 / B87[1], b^3 / B87[2], c^3 / B87[3]]$
+
+/* X(20034); squared source coordinates. Trilinears: cyclic(1/sqrt(b^2+c^2-a^2)). Acute triangles.
+   Here d_a=b^2+c^2-a^2. The ordinary square gives the same rational
+   expression on the real domain and at the obtuse trial triangle.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart11.html#X20034 */
+f:a * a / (b * b + c * c - a * a)$
+W20034:cyclic_coords(f)$
+
+/* X(20332). Original formula restrictions: (a * b ^ 2 + a * c ^ 2 - b ^ 2 * c - b * c ^ 2) <>
+   0 ; (b * c ^ 2 + b * a ^ 2 - c ^ 2 * a - c * a ^ 2) <> 0 ; (c * a ^ 2 + c * b ^ 2 - a ^ 2 *
+   b - a * b ^ 2) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart11.html#X20332 */
+f:a * (a^2 * b - a^2 * c + a * b^2 - b^2 * c) * (a^2 * b - a^2
+    * c - a * c^2 + b * c^2)$
+B20332:cyclic_coords(f)$
+W20332:square_coords(B20332)$
+
+/* X(38878). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38878 */
+f:a * (a^4 * b^2 + a^4 * c^2 - a^3 * b^3 - a^3 * b^2 * c - a^3
+    * b * c^2 - a^3 * c^3 - a^2 * b^3 * c + 3 * a^2 * b^2 * c^2 - a^2 * b * c^3 + a * b^3 * c^2 + a
+    * b^2 * c^3 - b^3 * c^3)$
+B38878:cyclic_coords(f)$
+
+/* X(23617). Original formula restrictions: ((b - c) ^ 2 + a * (b + c)) <> 0 ; ((c - a) ^ 2 +
+   b * (c + a)) <> 0 ; ((a - b) ^ 2 + c * (a + b)) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart12.html#X23617 */
+f:a * (a^2 - 2 * a * b + a * c + b^2 + b * c) * (a^2 + a * b -
+    2 * a * c + b * c + c^2)$
+B23617:cyclic_coords(f)$
+W23617:square_coords(B23617)$
+
+/* X(38869). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38869 */
+f:a * (a^4 + a^3 * b + a^3 * c - a^2 * b^2 - 3 * a^2 * b * c -
+    a^2 * c^2 - a * b^3 + 3 * a * b^2 * c + 3 * a * b * c^2 - a * c^3 - b^3 * c - 2 * b^2 * c^2 - b
+    * c^3)$
+B38869:cyclic_coords(f)$
+
+/* X(38813). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38813 */
+x:B75[1]$ y:B75[2]$ z:B75[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B38813:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W38813:square_coords(B38813)$
+
+/* X(33772). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33772 */
+f:a^2 * (a^6 + a^3 * b^3 + a^3 * c^3 - b^3 * c^3)$
+B33772:cyclic_coords(f)$
+
+/* X(38826). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38826 */
+x:B76[1]$ y:B76[2]$ z:B76[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B38826:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W38826:square_coords(B38826)$
+
+/* X(33773). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33773 */
+f:a^2 * (a^8 + a^4 * b^4 + a^4 * c^4 - b^4 * c^4)$
+B33773:cyclic_coords(f)$
+
+/* X(39131); squared source coordinates. Trilinears: cyclic(sqrt((b+c)/a)).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X39131 */
+f:a * (b + c)$
+W39131:cyclic_coords(f)$
+
+/* X(2915). Original formula restrictions: (b * x + a * y) <> 0 ; (c * y + b * z) <> 0 ; (a *
+   z + c * x) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2915 */
+x:B1[1]$ y:B1[2]$ z:B1[3]$
+d:[c^2 * y + b^2 * z, a^2 * z + c^2 * x, b^2 * x + a^2 * y]$
+u:a^2 / d[1]$ v:b^2 / d[2]$ w:c^2 / d[3]$
+B2915:[a^2 * (-u + v + w), b^2 * (u - v + w), c^2 * (u + v - w)]$
+
+/* X(40396). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X40396 */
+f:a * (a^2 - b^2 + c^2) * (a^2 + b^2 - c^2) * (a^4 + a^3 * b -
+    a^2 * b^2 - a^2 * b * c - 2 * a^2 * c^2 - a * b^3 + 2 * a * b^2 * c - a * b * c^2 - b^3 * c -
+    b^2 * c^2 + b * c^3 + c^4) * (a^4 + a^3 * c - 2 * a^2 * b^2 - a^2 * b * c - a^2 * c^2 - a * b^2
+    * c + 2 * a * b * c^2 - a * c^3 + b^4 + b^3 * c - b^2 * c^2 - b * c^3)$
+B40396:cyclic_coords(f)$
+W40396:square_coords(B40396)$
+
+/* X(38870). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38870 */
+f:a * (a^2 - b^2 + c^2) * (a^2 + b^2 - c^2) * (a^8 - a^7 * b -
+    a^7 * c - 3 * a^6 * b^2 + 5 * a^6 * b * c - 3 * a^6 * c^2 + 3 * a^5 * b^3 + a^5 * b^2 * c + a^5
+    * b * c^2 + 3 * a^5 * c^3 + 3 * a^4 * b^4 - 9 * a^4 * b^3 * c + 4 * a^4 * b^2 * c^2 - 9 * a^4 *
+    b * c^3 + 3 * a^4 * c^4 - 3 * a^3 * b^5 + a^3 * b^4 * c + 2 * a^3 * b^3 * c^2 + 2 * a^3 * b^2 *
+    c^3 + a^3 * b * c^4 - 3 * a^3 * c^5 - a^2 * b^6 + 3 * a^2 * b^5 * c - 3 * a^2 * b^4 * c^2 + 2 *
+    a^2 * b^3 * c^3 - 3 * a^2 * b^2 * c^4 + 3 * a^2 * b * c^5 - a^2 * c^6 + a * b^7 - a * b^6 * c -
+    3 * a * b^5 * c^2 + 3 * a * b^4 * c^3 + 3 * a * b^3 * c^4 - 3 * a * b^2 * c^5 - a * b * c^6 + a
+    * c^7 + b^7 * c + 2 * b^6 * c^2 - b^5 * c^3 - 4 * b^4 * c^4 - b^3 * c^5 + 2 * b^2 * c^6 + b *
+    c^7)$
+B38870:cyclic_coords(f)$
+
+/* X(40408). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X40408 */
+f:a * (a + b) * (a + c) * (a * b + 2 * a * c + b * c) * (2 * a
+    * b + a * c + b * c)$
+B40408:cyclic_coords(f)$
+W40408:square_coords(B40408)$
+
+/* X(33770). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart17.html#X33770 */
+f:(a + b) * (a + c) * (a^2 + 3 * a * b + 3 * a * c + b * c)$
+B33770:cyclic_coords(f)$
+
+/* X(41434). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41434 */
+f:a^2 * (a + b + 4 * c) * (a + 4 * b + c)$
+B41434:cyclic_coords(f)$
+W41434:square_coords(B41434)$
+
+/* X(41451). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41451 */
+f:a^2 * (7 * a^2 - a * b - a * c - 8 * b^2 - 7 * b * c - 8 *
+    c^2)$
+B41451:cyclic_coords(f)$
+
+/* X(41436). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41436 */
+f:a^2 * (a - 5 * b + c) * (a + b - 5 * c)$
+B41436:cyclic_coords(f)$
+W41436:square_coords(B41436)$
+
+/* X(41452). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41452 */
+f:a^2 * (23 * a^2 - 2 * a * b - 2 * a * c - 25 * b^2 + 22 * b
+    * c - 25 * c^2)$
+B41452:cyclic_coords(f)$
+
+/* X(42346). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart22.html#X42346 */
+x:B83[1]$ y:B83[2]$ z:B83[3]$
+d:[b^2 * z + c^2 * y, c^2 * x + a^2 * z, a^2 * y + b^2 * x]$
+B42346:[a^2 / (x * d[1]), b^2 / (y * d[2]), c^2 / (z * d[3])]$
+W42346:square_coords(B42346)$
+
+/* X(38854). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38854 */
+f:a^2 * (2 * a^4 * b^4 + 3 * a^4 * b^2 * c^2 + 2 * a^4 * c^4 +
+    a^2 * b^4 * c^2 + a^2 * b^2 * c^4 - b^4 * c^4)$
+B38854:cyclic_coords(f)$
+
+/* X(43717). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart22.html#X43717 */
+f:a^2 * (a^2 - b^2 + c^2) * (a^2 + b^2 - c^2) * (a^6 - a^4 *
+    b^2 - a^2 * b^4 + a^2 * c^4 + b^6 + b^2 * c^4 - 2 * c^6) * (a^6 - a^4 * c^2 + a^2 * b^4 - a^2 *
+    c^4 - 2 * b^6 + b^4 * c^2 + c^6)$
+B43717:cyclic_coords(f)$
+W43717:square_coords(B43717)$
+
+/* X(38867). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38867 */
+f:a^2 * (a^2 - b^2 + c^2) * (a^2 + b^2 - c^2) * (a^12 - 5 *
+    a^10 * b^2 - 5 * a^10 * c^2 + 8 * a^8 * b^4 + 9 * a^8 * b^2 * c^2 + 8 * a^8 * c^4 - 6 * a^6 *
+    b^6 - 6 * a^6 * b^4 * c^2 - 6 * a^6 * b^2 * c^4 - 6 * a^6 * c^6 + 5 * a^4 * b^8 + 2 * a^4 * b^6
+    * c^2 - 6 * a^4 * b^4 * c^4 + 2 * a^4 * b^2 * c^6 + 5 * a^4 * c^8 - 5 * a^2 * b^10 + 3 * a^2 *
+    b^8 * c^2 + 2 * a^2 * b^6 * c^4 + 2 * a^2 * b^4 * c^6 + 3 * a^2 * b^2 * c^8 - 5 * a^2 * c^10 + 2
+    * b^12 - 3 * b^10 * c^2 + 2 * b^8 * c^4 - 2 * b^6 * c^6 + 2 * b^4 * c^8 - 3 * b^2 * c^10 + 2 *
+    c^12)$
+B38867:cyclic_coords(f)$
+
+/* X(51223). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart26.html#X51223 */
+f:a * (a^2 * b + 2 * a^2 * c + 2 * a * b * c + 2 * a * c^2 -
+    b^3 + b * c^2) * (2 * a^2 * b + a^2 * c + 2 * a * b^2 + 2 * a * b * c + b^2 * c - c^3)$
+B51223:cyclic_coords(f)$
+W51223:square_coords(B51223)$
+
+/* X(38879). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38879 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^8 - 2 * a^6 * sum_bc^2 - 4 * a^5 * prod_bc * sum_bc
+    - 2 * a^4 * prod_bc^2 - 8 * a^3 * prod_bc^2 * sum_bc - 4 * a^2 * prod_bc^2 * sum_bc^2 - 8 * a^2
+    * prod_bc * sum_bc^4 + 2 * a^2 * sum_bc^6 - 16 * a * prod_bc^2 * sum_bc^3 + 4 * a * prod_bc *
+    sum_bc^5 + 8 * prod_bc^3 * sum_bc^2 - 18 * prod_bc^2 * sum_bc^4 + 8 * prod_bc * sum_bc^6 -
+    sum_bc^8)$
+B38879:cyclic_coords(f)$
+
+/* X(51866). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart26.html#X51866 */
+f:a^2 * (a * b - c^2) * (a * c - b^2) * (a^2 - a * b - b * c +
+    c^2) * (a^2 - a * c + b^2 - b * c)$
+B51866:cyclic_coords(f)$
+W51866:square_coords(B51866)$
+
+/* X(38874). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38874 */
+f:a^2 * (a * b - c^2) * (a * c - b^2) * (a^4 + a^3 * b + a^3 *
+    c - a^2 * b^2 - 3 * a^2 * b * c - a^2 * c^2 + a * b^3 - a * b^2 * c - a * b * c^2 + a * c^3 +
+    b^3 * c + b * c^3)$
+B38874:cyclic_coords(f)$
+
+/* X(56003). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart29.html#X56003 */
+f:a^2 * (a^3 - a^2 * b - a * b^2 + b^3 + c^3) * (a^3 - a^2 * c
+    - a * c^2 + b^3 + c^3)$
+B56003:cyclic_coords(f)$
+W56003:square_coords(B56003)$
+
+/* X(38875). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38875 */
+f:a^2 * (a^6 - 2 * a^5 * b - 2 * a^5 * c - a^4 * b^2 - a^4 *
+    c^2 + 4 * a^3 * b^3 + 2 * a^3 * b^2 * c + 2 * a^3 * b * c^2 + 4 * a^3 * c^3 - a^2 * b^4 - 2 *
+    a^2 * b^3 * c - 2 * a^2 * b * c^3 - a^2 * c^4 - 2 * a * b^5 - 2 * a * b^3 * c^2 - 2 * a * b^2 *
+    c^3 - 2 * a * c^5 + b^6 + 2 * b^5 * c + b^4 * c^2 + b^2 * c^4 + 2 * b * c^5 + c^6)$
+B38875:cyclic_coords(f)$
+
+/* X(56005). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart29.html#X56005 */
+f:a^2 * (a - b + c) * (a + b - c) * (a^3 - a^2 * b - a * b^2 +
+    b^3 - c^3) * (a^3 - a^2 * c - a * c^2 - b^3 + c^3)$
+B56005:cyclic_coords(f)$
+W56005:square_coords(B56005)$
+
+/* X(38877). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38877 */
+f:a^2 * (a - b + c)^2 * (a + b - c)^2 * (a^4 - 2 * a^2 * b^2 -
+    2 * a^2 * b * c - 2 * a^2 * c^2 + 2 * a * b^2 * c + 2 * a * b * c^2 + b^4 + c^4)$
+B38877:cyclic_coords(f)$
+
+/* X(57390). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart29.html#X57390 */
+x:B27[1]$ y:B27[2]$ z:B27[3]$
+u:B2983[1]$ v:B2983[2]$ w:B2983[3]$
+B57390:[x * u, y * v, z * w]$
+W57390:square_coords(B57390)$
+
+/* X(38852). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38852 */
+f:a^2 * (a + b) * (a + c) * (a^2 - b^2 + c^2) * (a^2 + b^2 -
+    c^2) * (a^6 - a^5 * b - a^5 * c - 2 * a^4 * b^2 - 3 * a^4 * b * c - 2 * a^4 * c^2 + 2 * a^3 *
+    b^3 + 2 * a^3 * b^2 * c + 2 * a^3 * b * c^2 + 2 * a^3 * c^3 + a^2 * b^4 + 6 * a^2 * b^3 * c + 10
+    * a^2 * b^2 * c^2 + 6 * a^2 * b * c^3 + a^2 * c^4 - a * b^5 - a * b^4 * c + 2 * a * b^3 * c^2 +
+    2 * a * b^2 * c^3 - a * b * c^4 - a * c^5 - 3 * b^5 * c - 4 * b^4 * c^2 - 2 * b^3 * c^3 - 4 *
+    b^2 * c^4 - 3 * b * c^5)$
+B38852:cyclic_coords(f)$
+
+/* X(57397). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart29.html#X57397 */
+f:a^2 * (a * b + 2 * a * c + b * c) * (2 * a * b + a * c + b *
+    c)$
+B57397:cyclic_coords(f)$
+W57397:square_coords(B57397)$
+
+/* X(38853). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart20.html#X38853 */
+f:a^2 * (2 * a^2 * b^2 + 3 * a^2 * b * c + 2 * a^2 * c^2 + a *
+    b^2 * c + a * b * c^2 - b^2 * c^2)$
+B38853:cyclic_coords(f)$
+
+/* X(60530); squared source coordinates. Trilinears: cyclic(cos(A/2)*sqrt(sin(A))).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart31.html#X60530 */
+f:-a^4 * (a - b - c) / 2$
+W60530:cyclic_coords(f)$
+
+/* X(3207). Original formula restrictions: (z) <> 0 ; (x) <> 0 ; (y) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart3.html#X3207 */
+x:B55[1]$ y:B55[2]$ z:B55[3]$
+u:B6[1]$ v:B6[2]$ w:B6[3]$
+h:u / x + v / y + w / z$
+B3207:[u * (h - 2 * u / x), v * (h - 2 * v / y), w * (h - 2 * w / z)]$
+
+/* X(60531); squared source coordinates. Trilinears: cyclic(sqrt(a*(b+c))).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart31.html#X60531 */
+x:W1[1]$ y:W1[2]$ z:W1[3]$
+u:W39131[1]$ v:W39131[2]$ w:W39131[3]$
+W60531:[x * u, y * v, z * w]$
+
+/* X(1030). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1030 */
+f:-a^2 * (a^3 + a^2 * b + a^2 * c - a * b^2 - a * b * c - a *
+    c^2 - b^3 - b^2 * c - b * c^2 - c^3)$
+B1030:cyclic_coords(f)$
+
+/* X(60534); squared source coordinates. Trilinears: cyclic(cos(A/2)/sqrt(sin(A))).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart31.html#X60534 */
+f:-a^2 * (a - b - c) / 2$
+W60534:cyclic_coords(f)$
+
+/* X(197). Original formula restrictions: (z) <> 0 ; (x) <> 0 ; (y) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X197 */
+x:B8[1]$ y:B8[2]$ z:B8[3]$
+u:B6[1]$ v:B6[2]$ w:B6[3]$
+h:u / x + v / y + w / z$
+B197:[u * (h - 2 * u / x), v * (h - 2 * v / y), w * (h - 2 * w / z)]$
+
+/* X(60535); squared source coordinates. Trilinears: cyclic(sqrt(b+c)).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart31.html#X60535 */
+x:W366[1]$ y:W366[2]$ z:W366[3]$
+u:W39131[1]$ v:W39131[2]$ w:W39131[3]$
+W60535:[x * u, y * v, z * w]$
+
+/* X(199). Original formula restrictions: (z) <> 0 ; (x) <> 0 ; (y) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X199 */
+x:B10[1]$ y:B10[2]$ z:B10[3]$
+u:B6[1]$ v:B6[2]$ w:B6[3]$
+h:u / x + v / y + w / z$
+B199:[u * (h - 2 * u / x), v * (h - 2 * v / y), w * (h - 2 * w / z)]$
+
+/* X(60538); squared source coordinates. Trilinears: cyclic(sin(A/2)*sqrt(sin(A))).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart31.html#X60538 */
+f:a^4 / (s - a)$
+W60538:cyclic_coords(f)$
+
+/* X(3052). Original formula restrictions: (z) <> 0 ; (x) <> 0 ; (y) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart3.html#X3052 */
+x:B56[1]$ y:B56[2]$ z:B56[3]$
+u:B6[1]$ v:B6[2]$ w:B6[3]$
+h:u / x + v / y + w / z$
+B3052:[u * (h - 2 * u / x), v * (h - 2 * v / y), w * (h - 2 * w / z)]$
+
+/* X(60539); squared source coordinates. Trilinears: cyclic(cos(A/2)*sin(A)).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart31.html#X60539 */
+f:-a^5 * (a - b - c) / 2$
+W60539:cyclic_coords(f)$
+
+/* X(20995). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart11.html#X20995 */
+f:a^2 * (a^3 * b + a^3 * c - 2 * a^2 * b^2 + a^2 * b * c - 2 *
+    a^2 * c^2 + a * b^3 - a * b^2 * c - a * b * c^2 + a * c^3 - b^3 * c + 2 * b^2 * c^2 - b *
+    c^3)$
+B20995:cyclic_coords(f)$
+
+/* X(60540); squared source coordinates. Trilinears: cyclic(a*sqrt(b+c)).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart31.html#X60540 */
+x:W365[1]$ y:W365[2]$ z:W365[3]$
+u:W39131[1]$ v:W39131[2]$ w:W39131[3]$
+W60540:[x * u, y * v, z * w]$
+
+/* X(18755). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart10.html#X18755 */
+f:-a^2 * (a^2 - a * b - a * c - b^2 - b * c - c^2)$
+B18755:cyclic_coords(f)$
+
+/* X(60543); squared source coordinates. Trilinears: cyclic(sec(A/2)*sqrt(a*(b+c))).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart31.html#X60543 */
+x:W174[1]$ y:W174[2]$ z:W174[3]$
+u:W39131[1]$ v:W39131[2]$ w:W39131[3]$
+W60543:[x * u, y * v, z * w]$
+
+/* X(3145). Original formula restrictions: (z) <> 0 ; (x) <> 0 ; (y) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart3.html#X3145 */
+x:B226[1]$ y:B226[2]$ z:B226[3]$
+u:B6[1]$ v:B6[2]$ w:B6[3]$
+h:u / x + v / y + w / z$
+B3145:[u * (h - 2 * u / x), v * (h - 2 * v / y), w * (h - 2 * w / z)]$
+
+/* X(60544); squared source coordinates. Trilinears: cyclic(csc(A/2)*sqrt(a*(b+c))).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart31.html#X60544 */
+x:W188[1]$ y:W188[2]$ z:W188[3]$
+u:W39131[1]$ v:W39131[2]$ w:W39131[3]$
+W60544:[x * u, y * v, z * w]$
+
+/* X(64640). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart33.html#X64640 */
+sum_bc:b + c$
+prod_bc:b * c$
+f:a^2 * (a^6 + a^5 * sum_bc + 5 * a^4 * prod_bc - a^4 *
+    sum_bc^2 + 2 * a^3 * prod_bc * sum_bc + 4 * a^2 * prod_bc^2 - 6 * a^2 * prod_bc * sum_bc^2 + a^2
+    * sum_bc^4 + 4 * a * prod_bc^2 * sum_bc + 2 * a * prod_bc * sum_bc^3 - a * sum_bc^5 - 4 *
+    prod_bc^2 * sum_bc^2 + 5 * prod_bc * sum_bc^4 - sum_bc^6)$
+B64640:cyclic_coords(f)$
+
+/* X(62252); squared source coordinates. Trilinears: cyclic(sin(A)^(5/2)).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart32.html#X62252 */
+f:a^7$
+W62252:cyclic_coords(f)$
+
+/* X(21776). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart11.html#X21776 */
+f:a^2 * (a^3 * b^3 + a^3 * c^3 - b^3 * c^3)$
+B21776:cyclic_coords(f)$
+
+/* Independently identified pair outside the numerical search range.
+   X(694). Trilinears: cyclic(a/(a^4-b^2*c^2)).
+   All three cyclic denominators must be nonzero.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X694 */
+B694:cyclic_coords(a^2/(a^4-b^2*c^2))$
+W694:square_coords(B694)$
+
+/* X(73118). The cyclic first barycentric coordinate given in ETC.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart37.html#:~:text=X%2873118%29%20%3D */
+B73118:cyclic_coords(a^2*(a^8-b^8+b^4*c^4-c^8
+    +2*a^2*b^2*c^2*(b^2+c^2)-a^4*(b^2+c^2)^2))$
+
+check_pairs([
+    [1,3,W1,B3],
+    [2,22,W2,B22],
+    [3,1498,W3,B1498],
+    [4,24,W4,B24],
+    [32,33786,W32,B33786],
+    [35,33669,W35,B33669],
+    [37,35212,W37,B35212],
+    [38,35213,W38,B35213],
+    [39,35214,W39,B35214],
+    [41,35215,W41,B35215],
+    [42,35216,W42,B35216],
+    [48,41373,W48,B41373],
+    [58,595,W58,B595],
+    [66,35217,W66,B35217],
+    [67,35218,W67,B35218],
+    [69,35219,W69,B35219],
+    [75,33801,W75,B33801],
+    [76,33802,W76,B33802],
+    [79,35220,W79,B35220],
+    [80,35221,W80,B35221],
+    [82,35222,W82,B35222],
+    [83,1078,W83,B1078],
+    [86,23374,W86,B23374],
+    [87,35223,W87,B35223],
+    [89,35224,W89,B35224],
+    [92,35225,W92,B35225],
+    [95,35226,W95,B35226],
+    [187,41449,W187,B41449],
+    [188,2933,W188,B2933],
+    [249,33803,W249,B33803],
+    [250,38861,W250,B38861],
+    [259,198,W259,B198],
+    [266,56,W266,B56],
+    [365,55,W365,B55],
+    [508,23852,W508,B23852],
+    [509,1486,W509,B1486],
+    [512,33704,W512,B33704],
+    [513,38863,W513,B38863],
+    [523,30715,W523,B30715],
+    [649,41395,W649,B41395],
+    [694,73118,W694,B73118],
+    [895,38885,W895,B38885],
+    [943,38856,W943,B38856],
+    [959,38881,W959,B38881],
+    [1126,33771,W1126,B33771],
+    [1167,38857,W1167,B38857],
+    [1169,38858,W1169,B38858],
+    [1170,38859,W1170,B38859],
+    [1171,33774,W1171,B33774],
+    [1172,38860,W1172,B38860],
+    [1173,38848,W1173,B38848],
+    [1174,38849,W1174,B38849],
+    [1175,38850,W1175,B38850],
+    [1177,38851,W1177,B38851],
+    [1383,41394,W1383,B41394],
+    [1438,38865,W1438,B38865],
+    [1976,38880,W1976,B38880],
+    [2162,41397,W2162,B41397],
+    [2163,41453,W2163,B41453],
+    [2298,38871,W2298,B38871],
+    [2316,38886,W2316,B38886],
+    [2983,38868,W2983,B38868],
+    [2987,38873,W2987,B38873],
+    [3108,38862,W3108,B38862],
+    [3426,41447,W3426,B41447],
+    [3431,41450,W3431,B41450],
+    [3445,33804,W3445,B33804],
+    [3451,38855,W3451,B38855],
+    [5374,159,W5374,B159],
+    [6727,23846,W6727,B23846],
+    [6733,23845,W6733,B23845],
+    [7121,41396,W7121,B41396],
+    [7123,38876,W7123,B38876],
+    [14079,38863,W14079,B38863],
+    [14085,101,W14085,B101],
+    [14086,30715,W14086,B30715],
+    [14088,41395,W14088,B41395],
+    [14089,99,W14089,B99],
+    [14090,33704,W14090,B33704],
+    [14483,41448,W14483,B41448],
+    [14910,38872,W14910,B38872],
+    [18297,23849,W18297,B23849],
+    [18753,2176,W18753,B2176],
+    [20034,25,W20034,B25],
+    [20332,38878,W20332,B38878],
+    [23617,38869,W23617,B38869],
+    [38813,33772,W38813,B33772],
+    [38826,33773,W38826,B33773],
+    [39131,2915,W39131,B2915],
+    [40396,38870,W40396,B38870],
+    [40408,33770,W40408,B33770],
+    [41434,41451,W41434,B41451],
+    [41436,41452,W41436,B41452],
+    [42346,38854,W42346,B38854],
+    [43717,38867,W43717,B38867],
+    [51223,38879,W51223,B38879],
+    [51866,38874,W51866,B38874],
+    [56003,38875,W56003,B38875],
+    [56005,38877,W56005,B38877],
+    [57390,38852,W57390,B38852],
+    [57397,38853,W57397,B38853],
+    [60530,3207,W60530,B3207],
+    [60531,1030,W60531,B1030],
+    [60534,197,W60534,B197],
+    [60535,199,W60535,B199],
+    [60538,3052,W60538,B3052],
+    [60539,20995,W60539,B20995],
+    [60540,18755,W60540,B18755],
+    [60543,3145,W60543,B3145],
+    [60544,64640,W60544,B64640],
+    [62252,21776,W62252,B21776]
+], false, 0)$
+
+/* t^2 = 3*H, t > 0 */
+
+/* X(13). Original formula restrictions: sin(A + pi / 3) <> 0 ; sin(B + pi / 3) <> 0 ; sin(C +
+   pi / 3) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X13 */
+f:2 * H + t * (b * b + c * c - a * a)$
+q:cyclic_coords(f)$
+B13:[1 / q[1], 1 / q[2], 1 / q[3]]$
+W13:square_coords(B13)$
+
+/* X(14). Original formula restrictions: sin(A - pi / 3) <> 0 ; sin(B - pi / 3) <> 0 ; sin(C -
+   pi / 3) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X14 */
+f:2 * H - t * (b * b + c * c - a * a)$
+q:cyclic_coords(f)$
+B14:[1 / q[1], 1 / q[2], 1 / q[3]]$
+W14:square_coords(B14)$
+
+/* X(15). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X15 */
+f:a * a * (2 * H + t * (b * b + c * c - a * a))$
+B15:cyclic_coords(f)$
+W15:square_coords(B15)$
+
+/* X(24303). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart13.html#X24303 */
+SA:(b * b + c * c - a * a) / 2$
+SB:(c * c + a * a - b * b) / 2$
+SC:(a * a + b * b - c * c) / 2$
+SW:(a * a + b * b + c * c) / 2$
+R2:(a * b * c)^2 / (4 * H)$
+f:(SB + SC) * (3 * (6 * R2 + SA) * H - t * (5 * H - 3 * (6 *
+    R2 - 3 * SA + 2 * SW) * SA) - 9 * SB * SC * SW)$
+B24303:cyclic_coords(f)$
+
+/* X(16). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X16 */
+f:a * a * (2 * H - t * (b * b + c * c - a * a))$
+B16:cyclic_coords(f)$
+W16:square_coords(B16)$
+
+/* X(24304). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart13.html#X24304 */
+f:a^2 * (5 * a^8 - 14 * a^6 * b^2 + 12 * a^4 * b^4 - 2 * a^2 *
+    b^6 - b^8 - 14 * a^6 * c^2 - 4 * a^4 * b^2 * c^2 + 8 * a^2 * b^4 * c^2 + 10 * b^6 * c^2 + 12 *
+    a^4 * c^4 + 8 * a^2 * b^2 * c^4 - 18 * b^4 * c^4 - 2 * a^2 * c^6 + 10 * b^2 * c^6 - c^8 + 2 * t
+    * (a^6 + 3 * a^4 * b^2 - 3 * a^2 * b^4 - b^6 + 3 * a^4 * c^2 - 4 * a^2 * b^2 * c^2 + b^4 * c^2 -
+    3 * a^2 * c^4 + b^2 * c^4 - c^6))$
+B24304:cyclic_coords(f)$
+
+/* X(17). Original formula restrictions: cos(A - pi / 3) <> 0 ; cos(B - pi / 3) <> 0 ; cos(C -
+   pi / 3) <> 0 cos(A-eps*pi/3)=(d_a+eps*2t)/(4bc), eps=1; original barycentrics=4abc times
+   this vector. https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X17 */
+f:b * b + c * c - a * a + 2 * t$
+q:cyclic_coords(f)$
+B17:[1 / q[1], 1 / q[2], 1 / q[3]]$
+W17:square_coords(B17)$
+
+/* X(18). Original formula restrictions: cos(A + pi / 3) <> 0 ; cos(B + pi / 3) <> 0 ; cos(C +
+   pi / 3) <> 0 cos(A-eps*pi/3)=(d_a+eps*2t)/(4bc), eps=-1; original barycentrics=4abc times
+   this vector. https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X18 */
+f:b * b + c * c - a * a - 2 * t$
+q:cyclic_coords(f)$
+B18:[1 / q[1], 1 / q[2], 1 / q[3]]$
+W18:square_coords(B18)$
+
+/* X(2153); squared source coordinates. Trilinears: cyclic(sin(A)/sin(A+pi/3)). Original
+   formula restrictions: sin(A + pi / 3) <> 0 ; sin(B + pi / 3) <> 0 ; sin(C + pi / 3) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2153 */
+l:[2 * t + 3 * (b * b + c * c - a * a), 2 * t + 3 * (c * c + a * a - b * b), 2 * t + 3 * (a * a + b
+    * b - c * c)]$
+W2153:[a * a * l[2]^2 * l[3]^2, b * b * l[3]^2 * l[1]^2, c * c * l[1]^2 * l[2]^2]$
+
+/* X(11142). Original formula restrictions: cos(A - pi / 6) <> 0 ; cos(B - pi / 6) <> 0 ;
+   cos(C - pi / 6) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart6.html#X11142 */
+l:[2 * t + 3 * (b * b + c * c - a * a), 2 * t + 3 * (c * c + a * a - b * b), 2 * t + 3 * (a * a + b
+    * b - c * c)]$
+m:[2 * t - (b * b + c * c - a * a), 2 * t - (c * c + a * a - b * b), 2 * t - (a * a + b * b - c *
+    c)]$
+B11142:[a * a * m[1] * l[2] * l[3], b * b * m[2] * l[3] * l[1], c * c * m[3] * l[1] *
+    l[2]]$
+
+/* X(2154). Original formula restrictions: sin(A - pi / 3) <> 0 ; sin(B - pi / 3) <> 0 ; sin(C
+   - pi / 3) <> 0 sin(A)/sin(A+eps*pi/3)=4H/(2H+eps*t*d_a), eps=-1; original barycentrics=4H
+   times this vector. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2154 */
+f:2 * H - t * (b * b + c * c - a * a)$
+q:cyclic_coords(f)$
+B2154:[a / q[1], b / q[2], c / q[3]]$
+W2154:square_coords(B2154)$
+
+/* X(11141). Original formula restrictions: cos(A + pi / 6) <> 0 ; cos(B + pi / 6) <> 0 ;
+   cos(C + pi / 6) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart6.html#X11141 */
+f:t * (b * b + c * c - a * a) - 2 * H$
+q:cyclic_coords(f)$
+f:a * a * (2 * t + b * b + c * c - a * a) / (t * (b * b + c *
+    c - a * a) - 2 * H)$
+B11141:cyclic_coords(f)$
+
+/* X(2981). Original formula restrictions: (b * y + c * z) <> 0 ; (c * z + a * x) <> 0 ; (a *
+   x + b * y) <> 0. https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2981 */
+x:B13[1]$ y:B13[2]$ z:B13[3]$
+B2981:[a^2 * y * z / (y + z), b^2 * z * x / (z + x), c^2 * x * y / (x + y)]$
+W2981:square_coords(B2981)$
+
+/* X(41472).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41472 */
+f:a^2 * (2 * a^4 - a^2 * b^2 - a^2 * c^2 + 2 * a^2 * t - b^4 -
+    b^2 * c^2 - 2 * b^2 * t - c^4 - 2 * c^2 * t)$
+B41472:cyclic_coords(f)$
+
+/* X(6151). Original formula restrictions: (cos(B - C) + 2 * cos(A + pi / 3)) <> 0 ; (cos(C -
+   A) + 2 * cos(B + pi / 3)) <> 0 ; (cos(A - B) + 2 * cos(C + pi / 3)) <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart4.html#X6151 */
+f:a^2 * (a^4 - 2 * a^2 * b^2 - 2 * a^2 * c^2 + b^4 - 5 * b^2 *
+    c^2 + 2 * b^2 * t + c^4 + 2 * c^2 * t)$
+B6151:cyclic_coords(f)$
+W6151:square_coords(B6151)$
+
+/* X(41473).
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart21.html#X41473 */
+f:-a^2 * (-2 * a^4 + a^2 * b^2 + a^2 * c^2 + 2 * a^2 * t + b^4
+    + b^2 * c^2 - 2 * b^2 * t + c^4 - 2 * c^2 * t)$
+B41473:cyclic_coords(f)$
+
+check_pairs([
+    [15,24303,W15,B24303], /* TCC definition, explicit formula */
+    [16,24304,W16,B24304], /* TCC definition, explicit formula */
+    [2153,11142,W2153,B11142],
+    [2154,11141,W2154,B11141],
+    [2981,41472,W2981,B41472],
+    [6151,41473,W6151,B41473]
+], t, t^2 - 3*H)$
+
+/* j^2 = N, j >= 0 */
+
+/* X(1113). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1113 */
+f:-a * (2 * a^4 * b * c - a^3 * j - a^2 * b^3 * c - a^2 * b *
+    c^3 + a * b^2 * j + a * c^2 * j - b^5 * c + 2 * b^3 * c^3 - b * c^5)$
+B1113:cyclic_coords(f)$
+
+/* X(2576). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2576 */
+B2576:[a * B1113[1], b * B1113[2], c * B1113[3]]$
+W2576:square_coords(B2576)$
+
+/* X(3). https://faculty.evansville.edu/ck6/encyclopedia/ETC.html#X3 */
+f:-a^2 * (a^2 - b^2 - c^2)$
+B3:cyclic_coords(f)$
+
+/* X(57026). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart29.html#X57026 */
+x:B3[1]$ y:B3[2]$ z:B3[3]$
+u:B1113[1]$ v:B1113[2]$ w:B1113[3]$
+B57026:[x * u, y * v, z * w]$
+
+/* X(1114). Original formula restrictions: x+y+z <> 0 ; u+v+w <> 0.
+   https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X1114 */
+x:B1113[1]$ y:B1113[2]$ z:B1113[3]$
+u:B3[1]$ v:B3[2]$ w:B3[3]$
+B1114:[2 * u * (x + y + z) - x * (u + v + w), 2 * v * (x + y + z) - y * (u + v + w), 2
+    * w * (x + y + z) - z * (u + v + w)]$
+
+/* X(2577). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart2.html#X2577 */
+B2577:[a * B1114[1], b * B1114[2], c * B1114[3]]$
+W2577:square_coords(B2577)$
+
+/* X(57025). https://faculty.evansville.edu/ck6/encyclopedia/ETCPart29.html#X57025 */
+x:B3[1]$ y:B3[2]$ z:B3[3]$
+u:B1114[1]$ v:B1114[2]$ w:B1114[3]$
+B57025:[x * u, y * v, z * w]$
+
+check_pairs([
+    [2576,57026,W2576,B57026],
+    [2577,57025,W2577,B57025]
+], j, j^2 - N)$
+
+/* Targets given by the TCC construction. Use the original domain,
+   where all three source coordinates in the reciprocal formula are nonzero. */
+for row in [
+    [5,1601], [7,1602], [8,1603], [9,1604], [13,1605], [14,1606],
+    [17,1607], [18,1608], [19,1609], [21,1610], [22,35211], [25,1611],
+    [28,1612], [31,1613], [54,1614], [55,1615], [56,1616], [57,1617],
+    [59,1618], [63,1619], [64,1620], [81,1621], [84,1622], [88,1623],
+    [162,1624], [163,1625], [174,1626], [251,1627], [254,1628], [275,1629],
+    [284,1630], [366,1631], [648,1632], [651,1633], [662,1634]
+] do print(row[1],row[2],"TCC definition")$
